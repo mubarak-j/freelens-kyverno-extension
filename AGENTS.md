@@ -11,7 +11,7 @@ This repository is the Freelens extension for Kyverno. The extension will show K
 The extension is built on the patterns of the template, freelensapp/freelens-example-extension. If a build, type-check or test pattern is not specific to Kyverno, it follows the template. The Freelens extension docs (`docs/extensions/` in freelensapp/freelens) define the API contract.
 
 - **Language**: TypeScript 7.x
-- **Runtime**: Freelens >= 2.0.0 (extension API v2)
+- **Runtime**: Freelens >= 2.1.0 (extension API v2)
 - **Toolchain**: Node.js 24.x, pnpm 12.x, yq 4.x and cosign 3.x (`mise.toml`
   with `mise.lock`; Node also in `.nvmrc`)
 - **Package manager**: pnpm 12.x (`packageManager`)
@@ -868,7 +868,7 @@ it with Playwright's `chromium.connectOverCDP` on the port that script opens
 Freelens and no file of its checkout; Freelens dev is the only dependency, and
 it is not in `package.json`. `playwright` is a devDependency at the version of
 Freelens's catalog. The workflow builds the extension, checks out Freelens at
-each release tag of its matrix (`v2.0.0`, `v2.1.0`), starts `pnpm dev` there in the background under `xvfb-run`, with its output in
+each release tag of its matrix (`v2.1.0`), starts `pnpm dev` there in the background under `xvfb-run`, with its output in
 a file and a fresh profile in `FREELENS_INTEGRATION_TESTING_DIR`, waits until
 the CDP endpoint answers, and runs `pnpm test:integration` here. The job
 `integration tests` waits for every job of the matrix and fails when one of

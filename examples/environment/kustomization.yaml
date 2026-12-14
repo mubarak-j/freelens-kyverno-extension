@@ -4,3 +4,4 @@ resources:
 - policies.yaml
 - workloads.yaml
 - policy-exception.yaml
+- restricted-user.yaml

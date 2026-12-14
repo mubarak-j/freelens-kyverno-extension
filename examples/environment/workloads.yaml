@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: audit-fails
+  namespace: probe-audit
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {probe: audit-fails}
+  template:
+    metadata:
+      labels: {probe: audit-fails}
+    spec:
+      containers:
+      - name: pause
+        image: registry.k8s.io/pause:latest
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: audit-passes
+  namespace: probe-audit
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {probe: audit-passes}
+  template:
+    metadata:
+      labels: {probe: audit-passes, app.kubernetes.io/name: audit-passes}
+    spec:
+      containers:
+      - name: pause
+        image: registry.k8s.io/pause:3.10

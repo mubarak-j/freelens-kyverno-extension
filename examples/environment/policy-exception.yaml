@@ -1,0 +1,15 @@
+apiVersion: kyverno.io/v2
+kind: PolicyException
+metadata:
+  name: probe-allow-no-team
+  namespace: probe-enforce
+spec:
+  exceptions:
+  - policyName: probe-require-team-label
+    ruleNames: [check-team]
+  match:
+    any:
+    - resources:
+        kinds: [Pod]
+        namespaces: [probe-enforce]
+        names: [excepted-*]

@@ -852,6 +852,8 @@ problem does not show.
 | `mise-lock-check.yaml`   | on a change to `mise.lock`: no checksum changed for an unchanged tool version |
 | `cleanup-cache.yaml`     | on a closed pull request: deletes the caches of its merge ref                 |
 
+The automated workflows (`trunk-upgrade.yaml`, `npm-dedupe.yaml`, `npm-version.yaml`, `biome-migrate.yaml` and `tag.yaml`) use `GITHUB_TOKEN`, not a personal token. If `GITHUB_TOKEN` pushes a commit or opens a pull request, GitHub starts no workflow for it. So the CI of an automated pull request does not run until someone pushes to its branch or closes and reopens it. A tag does not start `release.yaml` either, so `tag.yaml` dispatches `release.yaml` on the new tag. The repository setting "Allow GitHub Actions to create and approve pull requests" must be on.
+
 The type check has a workflow of its own, on pull requests and on pushes to
 `main`, as in Freelens. It runs every program, tests, tooling and environment
 tests included, which no build reaches, and a type error shows as its own

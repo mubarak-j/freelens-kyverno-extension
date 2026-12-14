@@ -4,6 +4,9 @@ on:
   push:
     tags:
       - v*
+  # tag.yaml dispatches the run on the tag, because a tag that GITHUB_TOKEN
+  # pushes starts no workflow.
+  workflow_dispatch: {}
 
 permissions:
   contents: write

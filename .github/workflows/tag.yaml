@@ -11,6 +11,7 @@ on:
       - closed
 
 permissions:
+  actions: write
   contents: write
   id-token: write
   pull-requests: read
@@ -72,4 +73,13 @@ jobs:
               sha: mainRef.data.object.sha,
             });
             console.log(result);
-          github-token: ${{ secrets.GH_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # A tag that GITHUB_TOKEN pushes starts no workflow, so the release is
+      # dispatched on the tag.
+      - name: Start the release
+        if: steps.check-version.outputs.is_release == 'true'
+        run: gh workflow run release.yaml --repo "$GITHUB_REPOSITORY" --ref "v$VERSION"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.package-json.outputs.version }}

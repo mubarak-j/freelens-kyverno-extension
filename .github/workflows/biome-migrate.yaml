@@ -32,6 +32,10 @@ jobs:
     environment: automated
     timeout-minutes: 10
 
+    # GITHUB_TOKEN pushes the migration commit to the Renovate branch.
+    permissions:
+      contents: write
+
     env:
       DO_NOT_TRACK: "1"
       MESSAGE: Migrate biome.jsonc and reformat for the new Biome version
@@ -43,7 +47,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          token: ${{ secrets.GH_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup node
         uses: actions/setup-node@v7
@@ -97,7 +101,7 @@ jobs:
         if: env.changes == 'true'
         uses: EndBug/add-and-commit@v11
         with:
-          github_token: ${{ secrets.GH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           default_author: github_actions
           add: --update
           message: ${{ env.MESSAGE }}

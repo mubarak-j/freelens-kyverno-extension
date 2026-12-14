@@ -1,0 +1,81 @@
+# Roadmap
+
+Goal for v1.0.0: in Freelens, a user sees the Kyverno policies and the compliance of their cluster. The user also sees why a resource fails a policy, or why Kyverno blocked it. A cluster admin audits failures, and an application developer finds the cause of a rejected deploy.
+
+This file is the single source of truth for scope and progress. Update it in every pull request that starts, completes or re-scopes a feature. Nothing moves into or out of the agreed scope without a decision of the maintainer, recorded under "Changes of scope".
+
+The extension is built for Freelens `2.1.0`. It follows Kyverno `1.20.0` and `1.19.2`, reviewed in [SPEC-0001](../specs/SPEC-0001-reconnaissance.md).
+
+## Releases
+
+- **`0.1.0`**: milestone M1, for Kyverno 1.19 and 1.20. It is read-only. It shows the classic and the image validating policies, their reports, the blocked requests and the compliance of the cluster.
+- **`1.0.0`**: milestones M2 to M4.
+
+## Feature inventory and milestones
+
+Derived from the reconnaissance: the kinds of Kyverno at the reviewed releases, and what its users do with them.
+
+Status values: `Planned`, `Draft` (the spec is written, not approved), `Approved`, `In PR`, `Done`.
+
+### M1 - Policies, reports and compliance (read-only)
+
+| Feature                                                                                                   | Spec                                              | Status  |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------- |
+| Reconnaissance, and how the extension reaches a cluster                                                   | [SPEC-0001](../specs/SPEC-0001-reconnaissance.md) | Draft   |
+| Test environment: the definitions tier and the fixtures, next to the real project                         | SPEC-NNNN                                         | Planned |
+| `ClusterPolicy` and `Policy`: lists and details, with the state `Not enforced` on 1.20                    | SPEC-NNNN                                         | Planned |
+| `kyverno.io` `PolicyException`: list and details, with its group                                          | SPEC-NNNN                                         | Planned |
+| `ImageValidatingPolicy` and `NamespacedImageValidatingPolicy`: lists and details                          | SPEC-NNNN                                         | Planned |
+| `PolicyReport` and `ClusterPolicyReport`: lists and details, and the `openreports.io` notice              | SPEC-NNNN                                         | Planned |
+| The Policy section on the details of Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and CronJob | SPEC-NNNN                                         | Planned |
+| The blocked requests view                                                                                 | SPEC-NNNN                                         | Planned |
+| The overview: compliance rates, most failures and recent blocked requests                                 | SPEC-NNNN                                         | Planned |
+| The pass before the milestone review, with its report                                                     | SPEC-NNNN                                         | Planned |
+
+The spec of the classic policy lists comes first. It carries spike S1 of SPEC-0001, a user who cannot list CRDs. The spec of the overview carries spikes S2 and S3.
+
+Exit of M1: every view of the table works on the test cluster at Kyverno 1.19.2 and 1.20.0, also for a user with access to some namespaces only. If permissions hide data, the view says so. The pass built in M1 runs again before the review of every later milestone.
+
+### M2 - The other policy kinds (read-only)
+
+| Feature                                                                                               | Spec      | Status  |
+| ----------------------------------------------------------------------------------------------------- | --------- | ------- |
+| `ValidatingPolicy`, `MutatingPolicy`, `GeneratingPolicy`, `DeletingPolicy` and their namespaced kinds | SPEC-NNNN | Planned |
+| `policies.kyverno.io` `PolicyException`                                                               | SPEC-NNNN | Planned |
+| Reconnaissance of Kyverno 1.18, before any release claims it                                          | SPEC-NNNN | Planned |
+
+### M3 - Reports and other kinds (read-only)
+
+| Feature                                                             | Spec      | Status  |
+| ------------------------------------------------------------------- | --------- | ------- |
+| Reports in the `openreports.io` group                               | SPEC-NNNN | Planned |
+| Cleanup policies and other kinds that a reconnaissance finds useful | SPEC-NNNN | Planned |
+
+### M4 - Write actions (behind explicit confirmation)
+
+| Feature                                                 | Spec      | Status  |
+| ------------------------------------------------------- | --------- | ------- |
+| Ground rules of the write actions, and the first action | SPEC-NNNN | Planned |
+
+The first write spec sets the ground rules of every action of the milestone. Nothing in it ships without a test that reads the result back from the cluster.
+
+## Before the first release
+
+- Plan the first publish to npm under the scope `@mubarak-j`. Find out whether trusted publishing can create a package that does not exist yet. npm restricts tokens that bypass two-factor authentication from January 2027.
+
+## Out of scope
+
+- Writes to the cluster before M4. The user changes policies with their own tools.
+- The contents of Secrets that a policy or a report refers to.
+- The metrics and other endpoints of Kyverno.
+- Kyverno 1.18 and older, until the reconnaissance of M2.
+
+## Changes of scope
+
+One line for each decision taken after the approval of this roadmap:
+
+- 2026-12-14: the first release supports Kyverno 1.19 and 1.20, not 1.18. A reconnaissance of 1.18 moves to M2. Decided by the maintainer before the approval of this roadmap.
+
+## Release criteria for v1.0.0
+
+- Every milestone implemented, each feature behind an approved spec.

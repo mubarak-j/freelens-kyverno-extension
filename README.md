@@ -16,6 +16,7 @@ The extension is in early development. It has no features yet.
 ## Requirements
 
 - Freelens >= 2.1.0
+- Kyverno 1.19 or 1.20 on the cluster
 
 ## Install
 
@@ -122,6 +123,18 @@ For the formats that Biome does not cover, also run:
 pnpm trunk:check
 ```
 
+### Test environment
+
+The scripts in `scripts/e2e/` build a disposable [kind](https://kind.sigs.k8s.io/) cluster named `kyverno`, with a kubeconfig of its own in `.e2e/kubeconfig`. They never change your kubeconfig or its current context. They need Docker and [mise](https://mise.jdx.dev/), which installs the pinned versions of kind, kubectl and Helm.
+
+```sh
+pnpm e2e:cluster:up                # Kyverno 1.19.2, the objects of examples/environment, then Kyverno 1.20.0
+pnpm e2e:cluster:up --no-upgrade   # The same, staying on Kyverno 1.19.2
+pnpm e2e:cluster:down              # Delete that cluster, and nothing else
+```
+
+To read the cluster, name its kubeconfig and context: `kubectl --kubeconfig .e2e/kubeconfig --context kind-kyverno get clusterpolicies`.
+
 ### Integration tests
 
 The integration tests drive Freelens dev, started from a [freelensapp/freelens](https://github.com/freelensapp/freelens) checkout. In the Freelens checkout:
@@ -150,6 +163,10 @@ Optional variables:
 - `TEST_KIND_CLUSTER_NAME`: the kind cluster, `kind` by default, used through the context `kind-<name>`.
 - `FREELENS_CDP_URL`: the CDP endpoint of Freelens dev, `http://127.0.0.1:9223` by default.
 - `FREELENS_MAIN_LOG`: a log of the main process to check for errors, such as its `lens.log`. Without it, only the errors of the renderer are checked.
+
+## Trademarks
+
+Kyverno is a trademark of The Linux Foundation. This extension is not affiliated with or endorsed by the Kyverno project or The Linux Foundation.
 
 ## License
 

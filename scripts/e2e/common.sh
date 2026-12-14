@@ -45,7 +45,7 @@ helm_() {
 }
 
 cluster_exists() {
-  kind_ get clusters 2>/dev/null | grep -qx "${CLUSTER}"
+  grep -qx "${CLUSTER}" <<<"$(kind_ get clusters 2>/dev/null)"
 }
 
 # Refuses a target that is not the local kind cluster these scripts created.

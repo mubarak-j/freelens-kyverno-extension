@@ -1,11 +1,11 @@
 # SPEC-0001: Reconnaissance
 
-- **Status:** Draft
+- **Status:** Approved
 - **Milestone:** `M1` (see [ROADMAP.md](../development/ROADMAP.md))
 - **Reviewed project:** Kyverno `v1.20.0` (commit `f666af0`), and `v1.19.2` (commit `e63308f`) as the release before it
 - **Freelens:** `v2.1.0` (commit `c4700f9`)
 - **Dependencies:** none
-- **Approval:** Pending
+- **Approval:** the maintainer, 2026-12-15, the spec as drafted
 
 This spec has no code of its own. It goes from Draft to Approved and stays there: the specs that build on it carry the implementation.
 

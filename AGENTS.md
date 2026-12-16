@@ -208,6 +208,7 @@ integration/fixtures/            # Test objects of the integration tests, none y
 examples/environment/            # Synthetic objects of the test environment, applied with kubectl apply -k
 scripts/e2e/                     # Scripts of the test environment, and the pins in versions.yaml
 docs/development/ROADMAP.md      # Scope and progress
+docs/development/ARCHITECTURE.md # How the extension reaches the cluster, and the decisions the specs share
 docs/specs/                      # One spec per feature, SPEC-0001 the reconnaissance
 ```
 

@@ -19,7 +19,7 @@ These sources are a functional and domain reference only. Nothing is copied from
 - The facts of SPEC-0001 about the kinds: R1.1 to R1.5, R1.38 to R1.49, and R2.1 to R2.38.
 - The facts of SPEC-0001 about permissions and the host: R6, R7 and probe P6.
 - The decisions of SPEC-0001 that this spec applies: A3, A5, A7 and the status model H1.
-- Freelens `v2.1.0`, read for the facts F1 to F4 below.
+- Freelens `v2.1.0`, read for the facts F1 to F5 below.
 
 ## Facts read for this spec
 
@@ -27,8 +27,9 @@ Each fact was read in Freelens `v2.1.0`, `FL` as in SPEC-0001.
 
 - **F1.** `KubeObjectListLayout` always subscribes its stores with an `onLoadFailure` callback. The errors go into a private list of the layout, which shows them as a warning icon (`FL packages/core/src/renderer/components/kube-object-list-layout/kube-object-list-layout.tsx:146-153`).
 - **F2.** With that callback, a failed list clears the store and returns no items. `loadAll` then sets `isLoaded` to `true` and `failedLoading` to `false` (`FL packages/core/src/common/k8s-api/kube-object.store.ts:257-278, 330-336`). So a page sees a denied list as an empty, loaded store, as P6.2 shows. The extension API exposes no signal of the failure.
-- **F3.** A failed request rejects with a `JsonApiErrorParsed`. It keeps the Kubernetes `Status` of the answer, with its `code` and `reason`, in a private field. Its public members are `isAborted` and `toString()` only (`FL packages/utility-features/json-api/src/json-api.ts:107-122, 262`).
+- **F3.** If a `GET` answers `403`, the request rejects with the parsed body, the Kubernetes `Status` with a public `code`. If the body is not JSON, it rejects with the text. Any other failure rejects with a `JsonApiErrorParsed`, which keeps the `Status` in a private field (`FL packages/utility-features/json-api/src/json-api.ts:107-122, 241-266`).
 - **F4.** For each page, the host takes the first menu entry that targets it. If that entry has a parent, the page renders inside the tabs of its siblings (`FL packages/core/src/renderer/routes/extension-route-registrator.injectable.tsx:86-103`).
+- **F5.** An extension can create a `KubeApi` with `autoRegister: false`. The host then does not register it, so it does not replace the API that the host builds for the kind (`FL packages/core/src/extensions/common-api/k8s-api.ts:69-96`).
 
 ## Scope
 
@@ -113,10 +114,10 @@ Each state maps to a token of the theme, as `DESIGN.md` records:
 
 ### Access probe
 
-The host hides a denied list from the page (F1, F2), so each page probes the access itself. When the page mounts, and when the selected namespaces change, it sends a list request with `limit: 1` through the `KubeApi` of its model:
+The host hides a denied list from the page (F1, F2), so each page probes the access itself. When the page mounts, and when the selected namespaces change, it sends a list request with `limit: 1`. The request goes through a `KubeApi` of the model that the page creates with `autoRegister: false` (F5). So the probe works before the host registers the API of the kind, and it sees a `404` if the cluster does not serve the kind:
 
 - the Cluster Policies page, one request at the cluster scope
-- the Policies page, one request for each selected namespace.
+- the Policies page, one request at the cluster scope in the case where the host lists the whole cluster (R7.39), and otherwise one request for each selected namespace.
 
 The probe shows no data. The list stays the list of the host, which keeps it live. The page classifies each answer by the `code` of its Kubernetes `Status` (F3):
 
@@ -128,7 +129,9 @@ The probe shows no data. The list stays the list of the host, which keeps it liv
 | Any other failure | Failed, with the message of the `Status`              |
 | Aborted           | Ignored. The page probes again on its next mount      |
 
-The host keeps the `Status` in a private field (F3). The extension reads that field in one typed function, `src/renderer/api/access.ts`, with a unit test of its shape. If the field is missing, the answer counts as Failed, never as Allowed or Denied. This gap of the host goes to the maintainer, who decides whether to propose a public accessor to Freelens.
+The extension reads the code in one typed function, `src/renderer/api/access.ts`. A `403` comes as a plain `Status` with a public `code` (F3). Any other failure keeps its `Status` in a private field of the host (F3), so the function reads that field, with a unit test of its shape. If no code is found, the answer counts as Failed, never as Allowed or Denied. This gap of the host goes to the maintainer, who decides whether to propose a public accessor to Freelens.
+
+`AGENTS.md` says that the `KubeApi` subclass of a model is never instantiated. The probe is the one exception, and the implementation updates `AGENTS.md` to say so.
 
 ### List pages
 
@@ -167,15 +170,15 @@ The details of a restricted user show the same parts. The user opens only the po
 
 ### States that are not the happy one
 
-| State         | What the page does                                                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Loading       | The list layout of the host keeps its layout while the store loads and the probe waits                                                     |
-| Empty         | The empty state of the host. The notice of H1 stays                                                                                        |
-| Not installed | The probe answers `404`, or `getStore()` throws after the probe answers. The page says that the Kyverno definitions are not in the cluster |
-| Restricted    | The probe answers `403` everywhere. The page names the kind and the permission it takes, and shows no empty list as an absence             |
-| Partial       | The Policies probe answers `403` in some namespaces only. The page keeps the policies it read, and names the denied namespaces             |
-| Failed        | The probe fails for another reason. The page shows the message of the answer. A render error goes to the error boundary                    |
-| Stale         | The list of the host keeps its items while it reloads an expired watch. The extension adds nothing, and `DESIGN.md` declares this          |
+| State         | What the page does                                                                                                                                                |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loading       | The list layout of the host keeps its layout while the store loads and the probe waits                                                                            |
+| Empty         | The empty state of the host. The notice of H1 stays                                                                                                               |
+| Not installed | The probe answers `404`. The page says that the Kyverno definitions are not in the cluster. While the probe waits, the page is still loading, never not installed |
+| Restricted    | The probe answers `403` everywhere. The page names the kind and the permission it takes, and shows no empty list as an absence                                    |
+| Partial       | The Policies probe answers `403` in some namespaces only. The page keeps the policies it read, and names the denied namespaces                                    |
+| Failed        | The probe fails for another reason. The page shows the message of the answer. A render error goes to the error boundary                                           |
+| Stale         | Left to the list of the host. What it shows after a watch fails is not traced, and `DESIGN.md` declares this as a deviation                                       |
 
 The permission that the Restricted state names is `list` on `clusterpolicies.kyverno.io` at the cluster scope, or `list` on `policies.kyverno.io` in a namespace. The host's rules review is never the source of a state (A3, R6.22). Each page is an `observer`. So if the host registers the API of the kind later, the page renders again (R7.29).
 
@@ -210,7 +213,7 @@ Unit, `src/renderer/api/classic-policy.test.ts`:
 
 Unit, `src/renderer/api/access.test.ts`:
 
-- `classifies a success as Allowed`, `classifies 403 as Denied`, `classifies 404 as Not installed`, `classifies another code as Failed`, `classifies an error without a Status as Failed`, `ignores an aborted answer`.
+- `classifies a success as Allowed`, `classifies a plain 403 Status as Denied`, `classifies a text answer as Failed`, `classifies 404 as Not installed`, `classifies another code as Failed`, `classifies an error without a Status as Failed`, `ignores an aborted answer`.
 
 Unit, `src/renderer/pages/classic-policies.test.tsx` and `src/renderer/details/classic-policy-details.test.tsx`, on the stub:
 
@@ -226,12 +229,12 @@ In Freelens, on the definitions tier, `integration/__tests__/classic-policies.te
 - The parts of a cell stand apart, read from their boxes.
 - The restricted user sees the Restricted state on Cluster Policies, and the policies of its two namespaces on Policies.
 - The session counts the objects of both kinds and reads the version of each, before and after it drives the views. Any change that is not its own write fails the session. A planted write by the session is seen failing once.
-- Neither process logs an error. The session leaves out one line: the Chromium error for a `403` answer to the probe, by its status and URL.
+- Neither process logs an error. The session leaves out the Chromium errors for the `403` answers of the restricted user: the probe, and the list and watch of the host. Each one is left out by its status and URL.
 
-With the real project, on the kind cluster `kyverno`, `integration/__tests__/classic-policies-kyverno.tests.ts`. The test reads each classic policy of `examples/environment/` with kubectl, context `kind-kyverno`. It runs the classifier and the 1.20 flag on the objects it read.
+With the real project, on the kind cluster `kyverno`, `integration/__tests__/classic-policies-kyverno.tests.ts`. It is a session in Freelens dev on that cluster, as the kit asks for domain correctness. It runs with `TEST_KIND_CLUSTER_NAME=kyverno`, in the job of the real project, not in the job of the definitions tier. For each classic policy of `examples/environment/`, it compares the State and Message cells with the `READY` and `MESSAGE` columns of `kubectl get`, context `kind-kyverno`.
 
-- At 1.19.2, `READY` `True` gives `Ready`, and `READY` `False` gives `Not ready`.
-- At 1.20.0, every policy has `READY` `False` with the reason `Unsupported`, and the classifier gives `Not enforced`.
+- At 1.19.2, `READY` `True` shows as `Ready`, and `READY` `False` shows as `Not ready`. The messages are the same.
+- At 1.20.0, every policy has `READY` `False` with the reason `Unsupported`, and shows as `Not enforced`. The messages are the same.
 
 Manual verification: none beyond the checks of the pull request in the three themes. A check on a real cluster is the last step of the roadmap, not part of this spec.
 
@@ -243,4 +246,7 @@ Manual verification: none beyond the checks of the pull request in the three the
 - 2026-12-15, decision of the maintainer: every test runs on the local kind clusters. A check on a real cluster is the last step of the roadmap.
 - 2026-12-15, decision of the agent: the extension models `v1` only, as the Scope section explains.
 - 2026-12-15, decision of the agent, for approval: each page reads the 1.20 flag from its own kind, a narrowing of A7.
-- 2026-12-15, decision of the agent, for approval: each page probes its access with a list request of its own, because the host hides a denied list (F1, F2).
+- 2026-12-15, decision of the agent, for approval: each page probes its access with a list request of its own. The host hides a denied list (F1, F2).
+- 2026-12-15, decision of the agent, for approval: the root entry and the child "Cluster Policies" open the same list until the overview exists. `DESIGN.md` declares this.
+- 2026-12-15, decision of the agent: `AGENTS.md`, "Adding an API", step 8 asks for the CRD and a test object in `examples/`. The CRDs come from the official chart, never as a copy, and `examples/environment/` holds the synthetic objects. So this spec adds no CRD to `examples/`.
+- If the maintainer approves the narrowing of A7, the implementation updates `ARCHITECTURE.md`, which states A7 as approved.

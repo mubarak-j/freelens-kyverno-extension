@@ -43,4 +43,5 @@ A refusal is never shown as an empty list. If the user cannot list a kind, the v
 ## Deviations from the kit
 
 - The details item of a classic policy shows the message of the `Ready` condition. For a user who can read the CRD, the generic item of the host shows the same message, and the extension cannot hide that item. For a restricted user, the host shows the message only on hover. So the item shows it in full for everyone (SPEC-0002).
-- The Stale state of the kit is left to the list of the host. It keeps its items while it reloads an expired watch, and the extension adds nothing (SPEC-0002).
+- The Stale state of the kit is left to the list of the host. What the host shows after a watch fails is not traced, and the extension adds nothing (SPEC-0002).
+- The root entry and the child "Cluster Policies" open the same list until the overview exists. The kit asks for one entry per resource. The overview then takes the root page (SPEC-0002).

@@ -842,8 +842,8 @@ export async function setRestrictedNamespaces({ window }: AppSession) {
 }
 
 /**
- * The namespaces that the namespace filter of a list page of the host offers,
- * on the ConfigMaps page, which loads no metrics.
+ * The names of the namespaces that the namespace filter of a list page of the
+ * host offers, on the ConfigMaps page, which loads no metrics.
  */
 export async function offeredNamespaces(frame: Frame): Promise<string[]> {
   await frame.evaluate(() => globalThis.FreelensExtensionApi.Renderer?.Navigation.navigate("/configmaps"));
@@ -853,11 +853,13 @@ export async function offeredNamespaces(frame: Frame): Promise<string[]> {
   await filter.waitFor(viewTimeout);
   await filter.click();
 
-  const options = frame.locator(".NamespaceSelectFilterMenu [role=option]");
+  // An option of a namespace is an icon, whose text is its ligature, and the
+  // name in a span of its own. "All Namespaces" has no such span.
+  const names = frame.locator(".NamespaceSelectFilterMenu [role=option] .flex > span");
 
-  await options.first().waitFor(viewTimeout);
+  await names.first().waitFor(viewTimeout);
 
-  const texts = await options.allTextContents();
+  const texts = await names.allTextContents();
 
   await frame.locator("body").press("Escape");
 

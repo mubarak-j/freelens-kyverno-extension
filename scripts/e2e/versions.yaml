@@ -1,0 +1,9 @@
+# The pins of the test environment. Renovate follows the lines with a hint.
+kind: 0.33.0 # datasource=github-releases depName=kubernetes-sigs/kind
+kubernetes: 1.37.0 # datasource=docker depName=kindest/node
+helm: 3.18.3 # datasource=github-releases depName=helm/helm
+# The reviewed release of Kyverno, as a chart version of kyverno/kyverno.
+kyverno: 3.10.0 # datasource=helm depName=kyverno registryUrl=https://kyverno.github.io/kyverno/
+# The release before it. Kyverno 1.20 accepts no new legacy policy, so the
+# environment creates them here first and upgrades. It stays at 1.19.2 on purpose.
+kyvernoLegacy: 3.9.2

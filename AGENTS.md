@@ -105,7 +105,7 @@ external" in Freelens's `migrating-from-v1.md`, and contracts C3 and C11 of
 - Kyverno, its own tools and the other user interfaces for it are functional and domain references only. Never copy code, styles, UI strings, status logic or generated clients from them. Reading their documentation and their CRD schemas to understand fields and semantics is fine; do not reproduce their texts verbatim.
 - The TypeScript types of the kinds of Kyverno are written in this repository from the CRD schemas of the reviewed release, never imported or copied.
 - Use only official upstream repositories, release images and binaries, at pinned versions. Do not patch, fork or rebuild an upstream project to make the extension work: keep the fix in the extension and in its own setup code, and tell the maintainer what the upstream problem blocks.
-- The product name is "Freelens extension for Kyverno". Never present the extension as a product of Kyverno. Whether Kyverno is a trademark, and whose, is confirmed in SPEC-0001.
+- The product name is "Freelens extension for Kyverno". Never present the extension as a product of Kyverno. Kyverno is a trademark of The Linux Foundation. This extension is not affiliated with or endorsed by the Kyverno project or The Linux Foundation (SPEC-0001).
 
 ## Development process (binding)
 
@@ -138,6 +138,9 @@ Rules that hold on top of the process:
 - Data read from a real environment stay on the machine that read them. They never go into source, fixtures, specs, documents, logs, screenshots, test reports or Git history, and never to an agent, a remote service or hosted CI. Fixtures are synthetic.
 - Never store, log or forward credentials or signed URLs.
 - The extension never shows the contents of Secrets that a policy or a report refers to.
+- The extension never reads the metrics or other endpoints of Kyverno, and never a service proxy.
+- The extension never decides from a `SelfSubjectRulesReview` that a user can read a cluster-scoped kind. The review overstates that access (SPEC-0001, P5.6). A view acts on the answer of the list itself.
+- The test cluster is the kind cluster `kyverno` that `pnpm e2e:cluster:up` creates, with its own kubeconfig in `.e2e/kubeconfig`. Every command that reaches it names that kubeconfig and the context `kind-kyverno`. Never rely on the current context.
 
 ## Text rules
 
@@ -175,6 +178,11 @@ pnpm test:integration     # vitest, against Freelens dev with a kind cluster
 pnpm build                # Both Vite runs, without the type check
 pnpm dev                  # Both Vite runs in watch mode, for a directory install
 
+# Test environment
+pnpm e2e:cluster:up        # kind cluster "kyverno": Kyverno 1.19.2, examples/environment, upgrade to 1.20.0
+pnpm e2e:cluster:up --no-upgrade  # The same, staying on Kyverno 1.19.2
+pnpm e2e:cluster:down      # Delete that cluster, and nothing else
+
 # Pack for testing
 pnpm pack:dev             # Bump prerelease version, build, and create .tgz for install in Freelens app
 
@@ -197,7 +205,10 @@ environment-tests/               # Probes for the per-environment programs
 build/                           # Vite plugins: host modules, standard decorators, CSS module declarations
 integration/__tests__/           # The install test, run against Freelens dev over CDP, and the shared module of the sessions
 integration/fixtures/            # Test objects of the integration tests, none yet
-examples/                        # CRDs and test objects, none yet
+examples/environment/            # Synthetic objects of the test environment, applied with kubectl apply -k
+scripts/e2e/                     # Scripts of the test environment, and the pins in versions.yaml
+docs/development/ROADMAP.md      # Scope and progress
+docs/specs/                      # One spec per feature, SPEC-0001 the reconnaissance
 ```
 
 Build output goes to `dist/`: `main.js`, `renderer.js` and `renderer.css`, with source maps. `main` and `renderer` in `package.json` point at the two entries.

@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: probe-enforce
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: probe-audit
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: probe-require-team-label
+spec:
+  background: true
+  rules:
+  - name: check-team
+    match:
+      any:
+      - resources:
+          kinds: [Pod]
+          namespaces: [probe-enforce]
+    validate:
+      failureAction: Enforce
+      message: The label team is required.
+      pattern:
+        metadata:
+          labels:
+            team: ?*
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: probe-require-app-name
+spec:
+  background: true
+  rules:
+  - name: check-app-name
+    match:
+      any:
+      - resources:
+          kinds: [Pod]
+          namespaces: [probe-audit]
+    validate:
+      failureAction: Audit
+      message: The label app.kubernetes.io/name is required.
+      pattern:
+        metadata:
+          labels:
+            app.kubernetes.io/name: ?*
+---
+apiVersion: kyverno.io/v1
+kind: Policy
+metadata:
+  name: probe-no-latest-tag
+  namespace: probe-audit
+spec:
+  background: true
+  rules:
+  - name: check-tag
+    match:
+      any:
+      - resources:
+          kinds: [Pod]
+    validate:
+      failureAction: Audit
+      message: The image tag latest is not allowed.
+      pattern:
+        spec:
+          containers:
+          - image: "!*:latest"

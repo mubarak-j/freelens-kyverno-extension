@@ -200,7 +200,12 @@
       "description": "Renovate hints in a comment after the version.",
       "customType": "regex",
       "extractVersionTemplate": "^v?(?<version>.*)$",
-      "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/", "/^\\.trunk/trunk.yaml$/", "/^\\.tool-versions$/"],
+      "managerFilePatterns": [
+        "/^\\.github/workflows/.*\\.ya?ml$/",
+        "/^\\.trunk/trunk.yaml$/",
+        "/^\\.tool-versions$/",
+        "/^scripts/e2e/versions\\.yaml$/"
+      ],
       "matchStrings": [
         "(\\s+|.*?@)(?<currentValue>\\S+?)!?\\s*#\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(\\s+versioning=(?<versioning>\\S+))?(\\s+registryUrl=(?<registryUrl>\\S+))?\\s*\\n"
       ],

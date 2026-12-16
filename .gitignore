@@ -48,3 +48,6 @@
 *.pfx
 *.pem
 *.key
+
+# Kubeconfig of the test cluster, written by scripts/e2e.
+/.e2e/

@@ -930,7 +930,7 @@ C34. Decision. The script of brief section 7 goes into the repository in the SPE
 
 - **Later Freelens releases.** The reconnaissance read Freelens `v2.1.0` only. No R7 fact is read at a later 2.x release, which `^2.1.0` admits.
 - **2.0.0 against 2.1.0.** The API differences between the two releases are not read.
-- **Generic details above a Kyverno item.** How they look in the running app is not probed.
+- **Generic details above a Kyverno item.** P6.12 shows the stack without an extension item. How it looks with one is not probed, because the extension has no item yet.
 - **Other extensions.** Extensions that the reconnaissance did not read are not searched for a details item on built-in workload kinds.
 
 #### Corrections
@@ -1032,7 +1032,33 @@ P5.6. A `SelfSubjectRulesReview` of that ServiceAccount for one of its namespace
 
 ### P6. Freelens
 
-Waiting. The probe in Freelens dev with the restricted user of P5.4 runs before the approval of this spec (decision of the maintainer, 2026-12-14). It records what the pages show for a user who cannot list CRDs (S1), and how the generic details look above a Kyverno details item.
+Run on 2026-12-15 in the installed Freelens `2.1.0` app on macOS, not in Freelens dev (see Notes and deviations). The cluster ran Kyverno 1.20.0. The restricted user is the ServiceAccount of P5.4, with a token and the namespace `probe-audit` in its kubeconfig. The admin user is the kubeconfig of the test cluster. The maintainer drove the app, and the agent read the cluster with kubectl. The extension has no page yet, so P6 reads the host's own views.
+
+P6.1. For the restricted user, the Custom Resources tree has no Definitions entry. The entry needs the right to list CRDs (`FL packages/core/src/renderer/components/custom-resource-definitions/sidebar-item.injectable.ts:24`, `FL packages/core/src/common/front-end-routing/routes/cluster/custom-resources/custom-resource-definitions.injectable.ts:17-20`). The tree lists every Kyverno kind that `view` names, the cluster-scoped ones included. It leaves out `GlobalContextEntry` and `kyverno.io` `PolicyException`, which `view` does not name. So the tree follows the rules review of P5.6, not the answer of the list (R7.5, R6.24).
+
+P6.2. For the restricted user, the lists of `ClusterPolicy`, `ClusterCleanupPolicy`, `ImageValidatingPolicy` and `ClusterPolicyReport` show "0 items" and "Item list is empty". A warning icon in the header carries the error in its tooltip. For `ClusterPolicy` it reads `clusterpolicies.kyverno.io is forbidden: ... at the cluster scope`. The admin user sees two `ClusterPolicy` and two `ImageValidatingPolicy` objects. So the host shows a denied kind as an empty list, and only the tooltip tells the two apart (R7.46).
+
+P6.3. On the discovery path, the host lists `ImageValidatingPolicy` at `v1`, the preferred version of its group. The CRD serves `v1`, `v1beta1` and `v1alpha1`, and stores `v1beta1`. The admin Definitions page shows `v1beta1` (R7.3).
+
+P6.4. For the restricted user, the namespaced lists show Name, Namespace and Age only. For the admin user, the same lists add the printer columns of the CRD (R7.6, R7.8). The `Policy` list adds Admission, Background, Ready and Message. The `PolicyReport` list adds Kind, Name, Pass, Fail, Warn, Error and Skip. Tried: `probe-no-latest-tag` and the six reports of `probe-audit`. So the restricted user cannot tell from the report list which resource a report covers, or whether it holds a failure. The admin report list has two columns named "Name", the report and its resource.
+
+P6.5. For the restricted user, the details of a `Policy` show the metadata, a red `Ready` chip and the events. For the admin user, they add the printer columns, the message "policy is not enforced" included (R7.9). Tried: `probe-no-latest-tag`.
+
+P6.6. The tooltip of the chip shows the whole condition: type, status, reason, message and last transition time. The host builds the chips from `status.conditions` (`FL packages/core/src/renderer/components/kube-object-conditions/kube-object-conditions-drawer.tsx:31-43`). The chip shows `Ready=False` without a hover. The restricted user reads the message of Kyverno, "policy is not enforced", only on hover, and not at all in the list.
+
+P6.7. For the restricted user, the details of a `NamespacedImageValidatingPolicy` show no conditions and no state. The policy keeps its conditions in `status.conditionStatus` (P3.5), which the host does not read (`FL packages/core/src/renderer/components/kube-object-conditions/kube-object-conditions-drawer.tsx:31`). Tried: `probe-nivp-registry`.
+
+P6.8. For the restricted user, the details of a `PolicyReport` show its labels and its owner under "Controlled By". They show no summary and no results. Tried: the report of the Pod of `audit-passes`.
+
+P6.9. Without accessible namespaces, the namespace filter of the restricted user offers `probe-audit` only, the namespace of its kubeconfig context (R6.23, `FL packages/core/src/main/cluster/cluster-connection.injectable.ts:659-660`). With `probe-audit` and `probe-enforce` in the accessible namespaces of the cluster, the filter offers both. The list of `NamespacedImageValidatingPolicy` then shows `probe-nivp-registry` in `probe-enforce`.
+
+P6.10. In the details of `probe-no-latest-tag`, the restricted user sees its scan events on the resources of `audit-fails`, with Count 0. In the Workloads overview, it also sees the scan events of the `ImageValidatingPolicy` `probe-ivp-no-latest`, which it cannot list (P6.2). The overview shows their Last Seen as unknown. Their `lastTimestamp` is empty, like `firstTimestamp` and `count` (P1.14).
+
+P6.11. With `probe-enforce` accessible, the details of `probe-nivp-registry` show its blocked request events in that namespace, from `kyverno-admission` (R6.20).
+
+P6.12. Without an extension item, the details stack is the metadata, then the generic item, then the events (R7.10, R7.24). The generic item holds the conditions. If the CRD is known, it holds the printer columns as well. An extension item with a priority below 200 shows between the generic item and the events (R7.13).
+
+P6.13. For a cluster-scoped kind that a namespaced rule names, `kubectl auth can-i list <resource> -n <namespace>` answers yes. Without `-n`, and with `--all-namespaces`, it answers no, which matches the list. Tried: `clusterpolicies` for the restricted user, with `probe-audit` as the namespace of its context. A test of the access to a cluster-scoped kind leaves out `-n`.
 
 ## Architecture decisions
 
@@ -1085,6 +1111,8 @@ The model lives in pure functions that the lists, the details, the Policy sectio
 ## Spikes
 
 - **S1. A user who cannot list CRDs.** A user with access to some namespaces only cannot list CRDs (P5.5). Freelens then builds the APIs from API discovery (R6.27, R7.3). The spike shows whether the pages of the extension work for that user, and what they show. It runs as probe P6, before the approval of this spec. If P6 does not settle it, the pages say that the user's permissions hide the data. The spec of the classic lists then takes it up.
+
+  Result of P6, 2026-12-15: settled for the host, open for the extension. For such a user, the host shows a denied list as an empty one (P6.2). Its tree offers kinds the user cannot list (P6.1). Its lists and details lose the printer columns (P6.4, P6.5). The message of a classic policy shows only on hover (P6.6), and the host shows no state of an image policy (P6.7, P3.5). The user reaches a second namespace only through the accessible namespaces of the cluster (P6.9). The extension has no page yet, so P6 did not test one. The spec of the classic lists takes up the rest. As the fallback above says, a denied list says that the user's permissions hide the data. The state comes from the model of the extension, not from the host's columns (H1, H2).
 - **S2. Load time with 5,000 reports.**
   The brief sets two limits: 3 seconds for the first load of the overview and 200 MB of extra memory in Freelens. If either limit is passed, the report views move to on-demand lists. Assigned to the spec of the overview.
 - **S3. The owner of a resource.** How the overview finds whether a controller owns the resource of a report, and what it costs to read. Assigned to the spec of the overview.
@@ -1098,4 +1126,6 @@ The model lives in pure functions that the lists, the details, the Policy sectio
 ## Notes and deviations
 
 - 2026-12-14, deviation approved by the maintainer: the Kyverno CLI is not read. The first release is read-only and offers no operation that the CLI performs. The reconnaissance of Kyverno 1.18 in M2 reads it.
-- 2026-12-14, waiting: probe P6 in Freelens runs before the approval of this spec (decision of the maintainer).
+- 2026-12-14, decision of the maintainer: probe P6 in Freelens runs before the approval of this spec. It ran on 2026-12-15.
+- 2026-12-15, deviation chosen by the maintainer: P6 ran in the installed Freelens `2.1.0` app, not in Freelens dev. The release is the one this spec reads. The maintainer drove the app, and the agent read the test cluster with kubectl only.
+- 2026-12-15, decision of the agent: the agent did not drive the installed app, because its profile also lists other clusters of the maintainer.

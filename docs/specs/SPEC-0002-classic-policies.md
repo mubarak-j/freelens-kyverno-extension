@@ -194,7 +194,7 @@ The extension reads `clusterpolicies` and `policies` in `kyverno.io`, with `get`
 
 - The CRDs of `ClusterPolicy` and `Policy` at `v1.20.0`, and no controller.
 - Fixtures whose status the session writes through the `status` subresource (R1.10).
-- A restricted user with `get`, `list` and `watch` on `policies.kyverno.io` in two namespaces. Without the chart, the `view` role does not carry the Kyverno kinds (R6.6), so the environment grants them itself.
+- A restricted user with `get`, `list` and `watch` on `policies` in `kyverno.io` in two namespaces, and none in a third namespace that holds fixtures too. SPEC-0003 defines it.
 - The two namespaces as accessible namespaces of that user's cluster in Freelens (P6.9).
 - A catalog entry for the restricted kubeconfig, next to the admin entry, that the session helpers can open.
 

@@ -1,11 +1,11 @@
 # SPEC-0003: Test environment, the definitions tier and the fixtures
 
-- **Status:** Draft
+- **Status:** Approved
 - **Milestone:** `M1` (see [ROADMAP.md](../development/ROADMAP.md))
 - **Reviewed project:** Kyverno `v1.20.0` (commit `f666af0`), chart `3.10.0`
 - **Freelens:** `v2.1.0` (commit `c4700f9`)
 - **Dependencies:** [SPEC-0001](SPEC-0001-reconnaissance.md)
-- **Approval:** Pending
+- **Approval:** the maintainer, 2026-12-15, the spec as drafted
 
 ## Goal
 

@@ -13,12 +13,12 @@ The extension runs in the renderer process only. All data come from the Kubernet
 The extension reads the cluster through the host. It opens no connection of its own. In order of preference, it uses these paths (SPEC-0001, A2):
 
 1. Watched stores of the Kubernetes API, one model class and one store per kind and version. The lists, the details and the Policy section on workload details read them.
-2. The event store of the host, shared with Freelens, for the blocked requests view. A blocked request is an event with the action `Resource Blocked` from a reporting component of Kyverno. The view sorts by `eventTime`.
+2. The event store of the host, shared with Freelens, for the blocked requests view. A blocked request is an event with the action `Resource Blocked` and a `reportingComponent` from the closed set of R3.31. The reason `PolicyViolation` alone does not mark one, because the background scan writes it too. The view sorts by `eventTime`. Known limit: `Resource Blocked` does not prove that the API server rejected the request (R3.46).
 3. On-demand lists. If spike S2 of SPEC-0001 shows that watching every report is too slow, the report views use them.
 
-The extension reads only what a user can read. If the API server denies a list, the host reports a failed load. The view then says that the user's permissions hide the data, and does not show an empty list (SPEC-0001, S1 and P6.2).
+If the API server denies a list, the store of the host sets `failedLoading` or calls `onLoadFailure` (SPEC-0001, A3 and R7.47). The host itself shows such a list as an empty one (P6.2). The fallback of S1 is that the view says that the user's permissions hide the data. The spec of the classic lists settles this for the extension (SPEC-0001, S1, "Result of P6"). The state of a policy comes from the model of the extension, not from the host's columns (H1, H2).
 
-The extension finds Kyverno 1.20 from the cluster itself. If any readable classic policy has the condition `Ready=False` with the reason `Unsupported`, the views treat the cluster as Kyverno 1.20 or later. The extension reads no version from a Deployment or an image tag (SPEC-0001, A7).
+The extension finds Kyverno 1.20 from the cluster itself. If any readable classic policy has the condition `Ready=False` with the reason `Unsupported`, the views treat the cluster as Kyverno 1.20 or later. The extension reads no version from a Deployment or an image tag. If no classic policy is readable, the version stays unknown. The classic pages then show the notice of H1, which is true at every release (SPEC-0001, A7).
 
 ## What the extension never does
 
@@ -32,7 +32,7 @@ These limits hold for every view (SPEC-0001, A3):
 
 ## Decisions the specs share
 
-- **Typed contracts.** The types of each kind are written in this repository from the CRD schemas of Kyverno `v1.20.0`. Nothing is copied or generated. Three values that are not plain fields get one tested parser each: the `policy` field of a report result, the `timestamp` of a result, and the rule of a blocked request (SPEC-0001, A4).
+- **Typed contracts.** The types of each kind are written in this repository from the CRD schemas of Kyverno `v1.20.0`. The image kinds also follow the `kyverno/api` module at `v0.0.1-alpha.5`. Nothing is copied or generated. Three values that are not plain fields get one tested parser each. They are the `policy` field and the `timestamp` of a report result, and the rule of a blocked request (SPEC-0001, A4).
 - **Deprecated forms.** The views show every version of `ClusterPolicy`, `Policy` and the `kyverno.io` `PolicyException` with a deprecation label. The extension never generates them (SPEC-0001, A5).
 - **Two kinds named `PolicyException`.** One is in `kyverno.io` and one is in `policies.kyverno.io`. Every view that shows either kind shows its group (SPEC-0001, A6).
 - **Compliance.** The compliance rate counts top-level owners only. It leaves out a result whose resource a controller owns (SPEC-0001, A8).

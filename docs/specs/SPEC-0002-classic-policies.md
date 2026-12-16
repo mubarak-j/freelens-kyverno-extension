@@ -129,7 +129,7 @@ The probe shows no data. The list stays the list of the host, which keeps it liv
 | Any other failure | Failed, with the message of the `Status`              |
 | Aborted           | Ignored. The page probes again on its next mount      |
 
-The extension reads the code in one typed function, `src/renderer/api/access.ts`. A `403` comes as a plain `Status` with a public `code` (F3). Any other failure keeps its `Status` in a private field of the host (F3), so the function reads that field, with a unit test of its shape. If no code is found, the answer counts as Failed, never as Allowed or Denied. This gap of the host goes to the maintainer, who decides whether to propose a public accessor to Freelens.
+The extension reads the code in one typed function, `src/renderer/api/access.ts`. A `403` comes as a plain `Status` with a public `code` (F3). Any other failure keeps its `Status` in a private field of the host (F3), so the function reads that field, with a unit test of its shape. If no code is found, the answer counts as Failed, never as Allowed or Denied. The maintainer asked Freelens for a public accessor in freelensapp/freelens#3372. If Freelens adds it, the function reads it instead.
 
 `AGENTS.md` says that the `KubeApi` subclass of a model is never instantiated. The probe is the one exception, and the implementation updates `AGENTS.md` to say so.
 

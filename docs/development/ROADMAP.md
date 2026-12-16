@@ -19,20 +19,20 @@ Status values: `Planned`, `Draft` (the spec is written, not approved), `Approved
 
 ### M1 - Policies, reports and compliance (read-only)
 
-| Feature                                                                                                   | Spec                                              | Status  |
-| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------- |
-| Reconnaissance, and how the extension reaches a cluster                                                   | [SPEC-0001](../specs/SPEC-0001-reconnaissance.md) | Done    |
-| Test environment: the definitions tier and the fixtures, next to the real project                         | SPEC-NNNN                                         | Planned |
-| `ClusterPolicy` and `Policy`: lists and details, with the state `Not enforced` on 1.20                    | SPEC-NNNN                                         | Planned |
-| `kyverno.io` `PolicyException`: list and details, with its group                                          | SPEC-NNNN                                         | Planned |
-| `ImageValidatingPolicy` and `NamespacedImageValidatingPolicy`: lists and details                          | SPEC-NNNN                                         | Planned |
-| `PolicyReport` and `ClusterPolicyReport`: lists and details, and the `openreports.io` notice              | SPEC-NNNN                                         | Planned |
-| The Policy section on the details of Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and CronJob | SPEC-NNNN                                         | Planned |
-| The blocked requests view                                                                                 | SPEC-NNNN                                         | Planned |
-| The overview: compliance rates, most failures and recent blocked requests                                 | SPEC-NNNN                                         | Planned |
-| The pass before the milestone review, with its report                                                     | SPEC-NNNN                                         | Planned |
+| Feature                                                                                                   | Spec                                                | Status  |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------- |
+| Reconnaissance, and how the extension reaches a cluster                                                   | [SPEC-0001](../specs/SPEC-0001-reconnaissance.md)   | Done    |
+| Test environment: the definitions tier and the fixtures, next to the real project                         | SPEC-NNNN                                           | Planned |
+| `ClusterPolicy` and `Policy`: lists and details, with the state `Not enforced` on 1.20                    | [SPEC-0002](../specs/SPEC-0002-classic-policies.md) | Draft   |
+| `kyverno.io` `PolicyException`: list and details, with its group                                          | SPEC-NNNN                                           | Planned |
+| `ImageValidatingPolicy` and `NamespacedImageValidatingPolicy`: lists and details                          | SPEC-NNNN                                           | Planned |
+| `PolicyReport` and `ClusterPolicyReport`: lists and details, and the `openreports.io` notice              | SPEC-NNNN                                           | Planned |
+| The Policy section on the details of Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and CronJob | SPEC-NNNN                                           | Planned |
+| The blocked requests view                                                                                 | SPEC-NNNN                                           | Planned |
+| The overview: compliance rates, most failures and recent blocked requests                                 | SPEC-NNNN                                           | Planned |
+| The pass before the milestone review, with its report                                                     | SPEC-NNNN                                           | Planned |
 
-The spec of the classic policy lists comes first. Probe P6 settled spike S1 of SPEC-0001 for the host, and that spec takes up the rest for the extension (SPEC-0001, S1, "Result of P6"). The spec of the overview carries spikes S2 and S3.
+The spec of the test environment comes first, because the sessions of every view run on its definitions tier. The spec of the classic policy lists comes next. Probe P6 settled spike S1 of SPEC-0001 for the host, and that spec takes up the rest for the extension (SPEC-0001, S1, "Result of P6"). The spec of the overview carries spikes S2 and S3.
 
 Exit of M1: every view of the table works on the test cluster at Kyverno 1.19.2 and 1.20.0, also for a user with access to some namespaces only. If permissions hide data, the view says so. The pass built in M1 runs again before the review of every later milestone.
 
@@ -75,7 +75,9 @@ The first write spec sets the ground rules of every action of the milestone. Not
 One line for each decision taken after the approval of this roadmap:
 
 - 2026-12-14: the first release supports Kyverno 1.19 and 1.20, not 1.18. A reconnaissance of 1.18 moves to M2. Decided by the maintainer before the approval of this roadmap.
+- 2026-12-15: every test runs on the local kind clusters. A read-only check on a real cluster is the last step of the roadmap. Decided by the maintainer.
 
 ## Release criteria for v1.0.0
 
 - Every milestone implemented, each feature behind an approved spec.
+- As the last step, a read-only check on a real cluster that the maintainer names and authorizes.

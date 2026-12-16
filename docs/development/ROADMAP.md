@@ -21,7 +21,7 @@ Status values: `Planned`, `Draft` (the spec is written, not approved), `Approved
 
 | Feature                                                                                                   | Spec                                              | Status  |
 | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------- |
-| Reconnaissance, and how the extension reaches a cluster                                                   | [SPEC-0001](../specs/SPEC-0001-reconnaissance.md) | In PR   |
+| Reconnaissance, and how the extension reaches a cluster                                                   | [SPEC-0001](../specs/SPEC-0001-reconnaissance.md) | Done    |
 | Test environment: the definitions tier and the fixtures, next to the real project                         | SPEC-NNNN                                         | Planned |
 | `ClusterPolicy` and `Policy`: lists and details, with the state `Not enforced` on 1.20                    | SPEC-NNNN                                         | Planned |
 | `kyverno.io` `PolicyException`: list and details, with its group                                          | SPEC-NNNN                                         | Planned |
@@ -32,7 +32,7 @@ Status values: `Planned`, `Draft` (the spec is written, not approved), `Approved
 | The overview: compliance rates, most failures and recent blocked requests                                 | SPEC-NNNN                                         | Planned |
 | The pass before the milestone review, with its report                                                     | SPEC-NNNN                                         | Planned |
 
-The spec of the classic policy lists comes first. It carries spike S1 of SPEC-0001, a user who cannot list CRDs. The spec of the overview carries spikes S2 and S3.
+The spec of the classic policy lists comes first. Probe P6 settled spike S1 of SPEC-0001 for the host, and that spec takes up the rest for the extension (SPEC-0001, S1, "Result of P6"). The spec of the overview carries spikes S2 and S3.
 
 Exit of M1: every view of the table works on the test cluster at Kyverno 1.19.2 and 1.20.0, also for a user with access to some namespaces only. If permissions hide data, the view says so. The pass built in M1 runs again before the review of every later milestone.
 

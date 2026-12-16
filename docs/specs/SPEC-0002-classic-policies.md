@@ -4,12 +4,12 @@
 - **Milestone:** `M1` (see [ROADMAP.md](../development/ROADMAP.md))
 - **Reviewed project:** Kyverno `v1.20.0` (commit `f666af0`), and `v1.19.2` (commit `e63308f`) as the release before it
 - **Freelens:** `v2.1.0` (commit `c4700f9`)
-- **Dependencies:** [SPEC-0001](SPEC-0001-reconnaissance.md), and the spec of the test environment (roadmap `M1`, not written yet)
+- **Dependencies:** [SPEC-0001](SPEC-0001-reconnaissance.md), and the spec of the test environment (roadmap `M1`, not written yet). The section "What this spec needs from the test environment" lists what it takes from that spec.
 - **Approval:** Pending
 
 ## Goal
 
-A cluster admin sees every `ClusterPolicy` and `Policy` of the cluster, with a state that is true on Kyverno 1.19 and 1.20. The admin opens a policy and sees its settings and its rules. A user who can read some namespaces only sees the policies of those namespaces, and the view says what the permissions hide.
+A cluster admin sees every `ClusterPolicy` and `Policy` of the cluster, with a state that is true on Kyverno 1.19 and 1.20. The admin opens a policy and sees its settings and its rules. A user who can read some namespaces only sees the policies of those namespaces. Each view says what the permissions hide.
 
 ## Upstream reference
 
@@ -19,6 +19,16 @@ These sources are a functional and domain reference only. Nothing is copied from
 - The facts of SPEC-0001 about the kinds: R1.1 to R1.5, R1.38 to R1.49, and R2.1 to R2.38.
 - The facts of SPEC-0001 about permissions and the host: R6, R7 and probe P6.
 - The decisions of SPEC-0001 that this spec applies: A3, A5, A7 and the status model H1.
+- Freelens `v2.1.0`, read for the facts F1 to F4 below.
+
+## Facts read for this spec
+
+Each fact was read in Freelens `v2.1.0`, `FL` as in SPEC-0001.
+
+- **F1.** `KubeObjectListLayout` always subscribes its stores with an `onLoadFailure` callback. The errors go into a private list of the layout, which shows them as a warning icon (`FL packages/core/src/renderer/components/kube-object-list-layout/kube-object-list-layout.tsx:146-153`).
+- **F2.** With that callback, a failed list clears the store and returns no items. `loadAll` then sets `isLoaded` to `true` and `failedLoading` to `false` (`FL packages/core/src/common/k8s-api/kube-object.store.ts:257-278, 330-336`). So a page sees a denied list as an empty, loaded store, as P6.2 shows. The extension API exposes no signal of the failure.
+- **F3.** A failed request rejects with a `JsonApiErrorParsed`. It keeps the Kubernetes `Status` of the answer, with its `code` and `reason`, in a private field. Its public members are `isAborted` and `toString()` only (`FL packages/utility-features/json-api/src/json-api.ts:107-122, 262`).
+- **F4.** For each page, the host takes the first menu entry that targets it. If that entry has a parent, the page renders inside the tabs of its siblings (`FL packages/core/src/renderer/routes/extension-route-registrator.injectable.tsx:86-103`).
 
 ## Scope
 
@@ -27,8 +37,9 @@ Included:
 - A list page and a details panel for `ClusterPolicy` and for `Policy`, at `kyverno.io/v1`.
 - The root entry "Kyverno" in the cluster sidebar, with the children "Cluster Policies" and "Policies".
 - The state of H1, the one-line notice of H1 and the deprecation label of A5.
-- The restricted, partial, empty and not-installed states of both pages.
+- The access probe of each page, and the states that are not the happy one.
 - `docs/development/DESIGN.md`, the design decisions of the extension. This is the first spec of a view, so it creates the file.
+- A row for each kind in the resource table of `README.md`.
 
 Excluded:
 
@@ -41,34 +52,45 @@ Excluded:
 
 ### Standard view, and why
 
-Both kinds are Kubernetes resources that an admin scans and opens one at a time. A list with its details carries that task, so both views are standard. The task that a list cannot carry, the compliance of the cluster, belongs to the overview.
+Both kinds are Kubernetes resources that an admin scans and opens one at a time. A list with its details carries that task, so both views are standard. The compliance of the cluster is a task that a list cannot carry, and it belongs to the overview.
 
 ### Kinds, fields and models
 
-Two models, `src/renderer/api/clusterpolicy/clusterpolicy-v1.ts` and `src/renderer/api/policy/policy-v1.ts`, as the "CRD KubeObject Pattern" of `AGENTS.md` describes. Their types are written from the `v1` schema of the CRDs at `v1.20.0`. The spec and the status are the same for both kinds, so the shared types go into `src/renderer/api/types.ts`.
+Two models, `src/renderer/api/clusterpolicy/clusterpolicy-v1.ts` and `src/renderer/api/policy/policy-v1.ts`, follow the "CRD KubeObject Pattern" of `AGENTS.md`. Their types are written from the `v1` schema of the CRDs at `v1.20.0`. The spec and the status are the same for both kinds, so the shared types go into `src/renderer/api/types.ts`. The per-object logic of both kinds is a set of pure functions in `src/renderer/api/classic-policy.ts`, which the `static` helpers of the models call.
 
 The views read these fields:
 
-| Field                                                         | Use                                                                             |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `spec.admission`, `spec.background`                           | Columns and details. The API server fills their defaults (R2.27)                |
-| `spec.validationFailureAction`                                | The failure action of a rule without its own (R2.28, R2.29)                     |
-| `spec.rules[].name`                                           | The rules table                                                                 |
-| `spec.rules[].validate`, `mutate`, `generate`, `verifyImages` | The type of a rule: the field that is present (R2.31)                           |
-| `spec.rules[].validate.failureAction`                         | The failure action of a validate rule (R2.29)                                   |
-| `spec.rules[].match`                                          | The kinds of a rule, from `resources.kinds` and from each `any` and `all` entry |
-| `status.conditions[]` of type `Ready`                         | The state and the message (R2.5, R2.6)                                          |
-| `status.autogen.rules[].name`                                 | The generated rules section (R2.33, R2.38)                                      |
+| Field                                                                                    | Use                                                              |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `spec.admission`, `spec.background`                                                      | Columns and details. The API server fills their defaults (R2.27) |
+| `spec.validationFailureAction`                                                           | The action of a validate rule without its own (R2.28, R2.29)     |
+| `spec.validationFailureActionOverrides`                                                  | The overrides per namespace of the policy                        |
+| `spec.rules[].name`                                                                      | The rules table                                                  |
+| `spec.rules[].validate`, `mutate`, `generate`, `verifyImages`                            | The type of a rule: the field that is present (R2.31)            |
+| `spec.rules[].validate.failureAction`                                                    | The action of a validate rule (R2.29)                            |
+| `spec.rules[].validate.failureActionOverrides`                                           | The overrides per namespace of a validate rule                   |
+| `spec.rules[].verifyImages[].failureAction`                                              | The action of each entry of a `verifyImages` rule                |
+| `spec.rules[].match.resources.kinds`, `match.any[]` and `match.all[]` `.resources.kinds` | The kinds of a rule                                              |
+| `status.conditions[]` of type `Ready`                                                    | The state and the message (R2.5, R2.6)                           |
+| `status.autogen.rules[].name`                                                            | The generated rules section (R2.33, R2.38)                       |
 
-The lowercase values `audit` and `enforce` show as `Audit` and `Enforce` (R2.28). A value outside the enum shows as it is.
+These rules hold for the values:
+
+- The lowercase `audit` and `enforce` show as `Audit` and `Enforce` (R2.28). A value outside the enum shows as it is.
+- A rule without any of the four type fields has the type `Unknown`. The CRD does not enforce R2.31.
+- A rule whose match names no kinds, such as a match on subjects only, shows `N/A` as its kinds.
+- A `verifyImages` entry without its own `failureAction` shows `N/A`. Its fallback in Kyverno is not traced, so the extension does not guess one.
 
 ### Status
 
-The classifier is a pure function in `src/renderer/status/classic-policy.ts`. It takes a policy and the 1.20 flag, and returns one of the four states of H1. The 1.20 flag says that the cluster is Kyverno 1.20 or later. A second pure function computes it. If any of the given policies has `Ready=False` with the reason `Unsupported`, the flag is true (A7, R2.26).
+The classifier is a pure function in `src/renderer/api/classic-policy.ts`. It takes a policy and the 1.20 flag, and returns one of the four states of H1. The 1.20 flag says that the cluster is Kyverno 1.20 or later. A second pure function computes it. If any of the given policies has `Ready=False` with the reason `Unsupported`, the flag is true (A7, R2.26).
 
-- The list page passes the items of its own store.
-- The details panel passes the object and the loaded items of the store of its kind. If the store has no items yet, it passes only the object.
+- The Cluster Policies page passes the items of its own store.
+- The Policies page passes the items of its own store.
+- The details panel passes the object and the loaded items of the store of its kind.
 - The extension reads no version of Kyverno from a Deployment or an image tag (A7).
+
+Each page reads its own kind only, which narrows A7. A7 takes any readable classic policy of either kind. If `kyverno-init` did not patch some objects of one kind, the narrowing changes their state (R2.25). Otherwise it changes nothing. The notice of H1 shows on both pages in every case, so the user still reads that 1.20 enforces nothing. This deviation needs the approval of the maintainer with this spec.
 
 Each state maps to a token of the theme, as `DESIGN.md` records:
 
@@ -81,14 +103,36 @@ Each state maps to a token of the theme, as `DESIGN.md` records:
 
 ### Extension points
 
-- `clusterPageMenus`: the root entry "Kyverno", with an original monochrome icon, and the two children. The root opens the page `kyverno`, which shows the Cluster Policies list until the overview exists.
-- `clusterPages`: `kyverno` and `kyverno-policies`, each in the page error boundary.
+- `clusterPages`: three pages, each in the page error boundary.
+  - `kyverno` renders the Cluster Policies list. When the overview exists, it takes this page.
+  - `clusterpolicies` renders the Cluster Policies list.
+  - `policies` renders the Policies list.
+- `clusterPageMenus`: the root entry "Kyverno" targets `kyverno` and has an original monochrome icon. Its children "Cluster Policies" and "Policies" target `clusterpolicies` and `policies`. The root comes first in the array. So `kyverno` renders without tabs, and the two children render inside the tabs of their siblings (F4).
 - `kubeObjectDetailItems`: one item per model, built with `detailsFor`, priority `10`, in the details error boundary.
 - `customResources`: both models. The two kinds then leave the Custom Resources tree while the extension is enabled (R7.12).
 
+### Access probe
+
+The host hides a denied list from the page (F1, F2), so each page probes the access itself. When the page mounts, and when the selected namespaces change, it sends a list request with `limit: 1` through the `KubeApi` of its model:
+
+- the Cluster Policies page, one request at the cluster scope
+- the Policies page, one request for each selected namespace.
+
+The probe shows no data. The list stays the list of the host, which keeps it live. The page classifies each answer by the `code` of its Kubernetes `Status` (F3):
+
+| Answer            | Result                                                |
+| ----------------- | ----------------------------------------------------- |
+| Success           | Allowed                                               |
+| `403`             | Denied                                                |
+| `404`             | Not installed: the API server does not serve the kind |
+| Any other failure | Failed, with the message of the `Status`              |
+| Aborted           | Ignored. The page probes again on its next mount      |
+
+The host keeps the `Status` in a private field (F3). The extension reads that field in one typed function, `src/renderer/api/access.ts`, with a unit test of its shape. If the field is missing, the answer counts as Failed, never as Allowed or Denied. This gap of the host goes to the maintainer, who decides whether to propose a public accessor to Freelens.
+
 ### List pages
 
-Each page is a `KubeObjectListLayout` over the store of its model. Above the list, one line holds the deprecation label and the notice of H1: "Kyverno 1.20 and later do not enforce classic policies, and reject new or changed ones."
+Each page is a `KubeObjectListLayout` over the store of its model. Above the list, one line holds the deprecation label and the notice of H1. The notice reads: "Kyverno 1.20 and later do not enforce classic policies, and reject new or changed ones."
 
 | Column     | Content                                                                                |
 | ---------- | -------------------------------------------------------------------------------------- |
@@ -99,71 +143,104 @@ Each page is a `KubeObjectListLayout` over the store of its model. Above the lis
 | Admission  | `Yes` or `No`                                                                          |
 | Rules      | The number of `spec.rules`                                                             |
 | State      | The word of H1, with the mark of its token                                             |
-| Message    | The message of the `Ready` condition, truncated, with its tooltip. `N/A` without one   |
+| Message    | The message of the `Ready` condition, truncated, with its tooltip. Without one, `N/A`  |
 | Age        | `metadata.creationTimestamp`, through the component of the host                        |
 
-The rules count reads `spec.rules`, not `status.rulecount`. On 1.20.0 the status keeps old counts or none (R2.21, R2.22).
+- If the policy or one of its validate rules has overrides per namespace, the Action cell adds "with overrides". The details list them.
+- The Action column covers validate rules only. The details show the action of each `verifyImages` entry.
+- The rules count reads `spec.rules`, not `status.rulecount`. On 1.20.0 the status keeps old counts or none (R2.21, R2.22).
+- State and Message are the two status columns of the kit: the word to scan, then the message of the project.
 
 ### Details panel
 
 The host already shows the metadata, then its generic item, then the events (P6.12). For a user who can read the CRD, the generic item shows the printer columns and the `Ready` condition (R7.9). The extension item comes below it, at priority `10` (R7.23, R7.24), with these parts:
 
-1. The state of H1 and the message of the `Ready` condition. For a restricted user, the host shows this message only on hover (P6.6), so the item shows it in full. For any other user it repeats a value of the generic item, which the extension cannot hide (R7.13). `DESIGN.md` declares this as a deviation.
+1. The state of H1 and the message of the `Ready` condition.
+   - For a restricted user, the host shows this message only on hover (P6.6), so the item shows it in full.
+   - For any other user, it repeats a value of the generic item, which the extension cannot hide (R7.13). `DESIGN.md` declares this as a deviation.
 2. The API, `kyverno.io/v1`, with the deprecation label (A5).
-3. The settings: the failure action of the policy, background and admission.
-4. The rules table, a nested table of the host: Name, Type, Failure action and Kinds. A rule without a validate part shows `N/A` as its failure action.
-5. The generated rules: the names in `status.autogen.rules`. An empty list hides the section.
+3. The settings: the action of the policy, its overrides per namespace, background and admission.
+4. The rules table, a nested table of the host: Name, Type, Action and Kinds. The action of a validate rule shows its overrides too. A `verifyImages` rule shows the action of each entry. A rule of another type shows `N/A`.
+5. The generated rules: the names in `status.autogen.rules`. An empty list hides the section. If the 1.20 flag is true, the section says that Kyverno 1.19 wrote these rules and no longer updates them (R2.38).
+
+The details of a restricted user show the same parts. The user opens only the policies that the list shows.
 
 ### States that are not the happy one
 
-| State         | What the page does                                                                                                                                                                                                      |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Loading       | The list layout of the host keeps its layout while the store loads                                                                                                                                                      |
-| Empty         | The empty state of the host. The notice of H1 stays                                                                                                                                                                     |
-| Not installed | If `getStore()` throws after the host loads the CRDs, the page says that the Kyverno definitions are not in the cluster. The page is an `observer`. So if the API appears later, the page renders again (R7.29)         |
-| Restricted    | If the store reports a failed load (R7.43, R7.47), the page says that the user cannot list the kind, and names the permission: `list` on `clusterpolicies.kyverno.io` at the cluster scope, or on `policies.kyverno.io` |
-| Partial       | If the list fails in some namespaces only, the page keeps the policies it read and names the namespaces where the list failed (R7.45)                                                                                   |
-| Failed        | A render error goes to the error boundary of the page                                                                                                                                                                   |
+| State         | What the page does                                                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Loading       | The list layout of the host keeps its layout while the store loads and the probe waits                                                     |
+| Empty         | The empty state of the host. The notice of H1 stays                                                                                        |
+| Not installed | The probe answers `404`, or `getStore()` throws after the probe answers. The page says that the Kyverno definitions are not in the cluster |
+| Restricted    | The probe answers `403` everywhere. The page names the kind and the permission it takes, and shows no empty list as an absence             |
+| Partial       | The Policies probe answers `403` in some namespaces only. The page keeps the policies it read, and names the denied namespaces             |
+| Failed        | The probe fails for another reason. The page shows the message of the answer. A render error goes to the error boundary                    |
+| Stale         | The list of the host keeps its items while it reloads an expired watch. The extension adds nothing, and `DESIGN.md` declares this          |
 
-The page decides from the state of the store, never from the text of an error. The host's rules review is never the source of the restricted state (A3, R6.22).
-
-The host passes the restricted user's namespaces to the store (R7.38, R7.39). Whether the layout of the host gives a per-namespace failure to the page is not traced. If it does not, the partial state names no namespace, and the warning icon of the host carries the failures (R7.46). The implementation records which one holds under "Notes and deviations".
+The permission that the Restricted state names is `list` on `clusterpolicies.kyverno.io` at the cluster scope, or `list` on `policies.kyverno.io` in a namespace. The host's rules review is never the source of a state (A3, R6.22). Each page is an `observer`. So if the host registers the API of the kind later, the page renders again (R7.29).
 
 ### Design conformance
 
-The views follow `DESIGN.md` and the design rules of the kit, in a dark and in a light theme. The deviation of the details item is declared above and in `DESIGN.md`.
+The views follow `DESIGN.md` and the design rules of the kit. The pull request shows them in a dark theme, a light theme and one theme that is not a default. The deviations of the details item and of the Stale state are declared above and in `DESIGN.md`.
 
 ### Safety
 
-The extension reads `clusterpolicies` and `policies` in `kyverno.io` through the stores of the host, with `get`, `list` and `watch`. It reads no Secret, no endpoint of Kyverno and no service proxy (A3). It writes nothing. The integration session proves this: it records the `resourceVersion` of every fixture before and after it drives the views, and fails on a change.
+The extension reads `clusterpolicies` and `policies` in `kyverno.io`, with `get`, `list` and `watch`, through the stores of the host and the probe. It reads no Secret, no endpoint of Kyverno and no service proxy (A3). It sends no request that creates an object, so it sends no access review. It writes nothing. The session proves this as the Tests section describes.
+
+### What this spec needs from the test environment
+
+- The CRDs of `ClusterPolicy` and `Policy` at `v1.20.0`, and no controller.
+- Fixtures whose status the session writes through the `status` subresource (R1.10).
+- A restricted user with `get`, `list` and `watch` on `policies.kyverno.io` in two namespaces. Without the chart, the `view` role does not carry the Kyverno kinds (R6.6), so the environment grants them itself.
+- The two namespaces as accessible namespaces of that user's cluster in Freelens (P6.9).
+- A catalog entry for the restricted kubeconfig, next to the admin entry, that the session helpers can open.
 
 ## Tests
 
 All tests run on local kind clusters that the scripts of this repository create. No test reads a real cluster.
 
-- Unit: `src/renderer/status/classic-policy.test.ts`:
-  - each state of H1, from objects with `Ready=True`, `Ready=False` with `Failed`, `Ready=False` with `Unsupported`, no status, and an unknown status value
-  - the 1.20 flag: true with one `Unsupported` policy among others, false with none, false for an empty list.
-- Unit: `src/renderer/api/classic-policy-fields.test.ts`:
-  - the type of a rule, one case per type
-  - the failure action of a rule: its own, the fallback of the policy, the lowercase forms, and `N/A` without a validate part
-  - the Action column: `Enforce`, `Audit`, `Mixed` and `N/A`
-  - the kinds of a rule, from `resources`, `any` and `all`.
-- Unit: the list pages and the details items render on the stub, with a policy in each state, and with a store that reports a failed load.
-- In Freelens, on the definitions tier with static fixtures: `integration/__tests__/classic-policies.tests.ts`.
-  - The admin user sees every fixture in its list, with the state and the message of its status.
-  - A fixture with `Unsupported` turns every policy of its kind to `Not enforced`.
-  - The details of a fixture show the rules table, and the generated rules section only when the status has them.
-  - The restricted user of the test environment sees the restricted state on Cluster Policies and the policies of its namespaces on Policies.
-  - The `resourceVersion` of every fixture is the same after the session.
-  - Neither process logs an error.
-- With the real project, on the kind cluster `kyverno`, at Kyverno 1.19.2 and then 1.20.0: the state and the message of each classic policy of `examples/environment/` match the `READY` and `MESSAGE` columns of `kubectl get` for the same policy, read with the context `kind-kyverno`. At 1.20.0, every policy is `Not enforced`.
-- Manual verification: none beyond the checks of the pull request, in a dark and in a light theme. A check on a real cluster is the last step of the roadmap, not part of this spec.
+Unit, `src/renderer/api/classic-policy.test.ts`:
+
+- `classifies Ready=True as Ready`, `classifies Ready=False with Failed as Not ready`, `classifies Unsupported as Not enforced`, `classifies a policy without status as Unknown`, `classifies an unknown status value as Unknown`, `classifies Ready=True as Not enforced with the 1.20 flag`.
+- `sets the 1.20 flag for one Unsupported policy among others`, `clears the 1.20 flag without an Unsupported policy`, `clears the 1.20 flag for an empty list`.
+- `reads the type of each rule`, `reads Unknown for a rule without a type field`.
+- `reads the action of a validate rule`, `falls back to the action of the policy`, `normalizes the lowercase actions`, `reads N/A for a rule without a validate part`, `reads the action of each image verification entry`.
+- `summarizes Enforce, Audit, Mixed and N/A for the Action column`, `marks a policy with overrides`.
+- `reads the kinds from resources, any and all`, `reads N/A for a match without kinds`.
+
+Unit, `src/renderer/api/access.test.ts`:
+
+- `classifies a success as Allowed`, `classifies 403 as Denied`, `classifies 404 as Not installed`, `classifies another code as Failed`, `classifies an error without a Status as Failed`, `ignores an aborted answer`.
+
+Unit, `src/renderer/pages/classic-policies.test.tsx` and `src/renderer/details/classic-policy-details.test.tsx`, on the stub:
+
+- `shows the notice on an empty list`, `shows N/A for a policy without a message`, `shows the restricted state`, `shows the partial state with the denied namespaces`, `shows the not installed state`, `shows the failed state with its message`.
+- `hides the generated rules section without generated rules`, `marks the generated rules as not updated on 1.20`.
+- `keeps every cell to one line`, a test of the stylesheet.
+
+In Freelens, on the definitions tier, `integration/__tests__/classic-policies.tests.ts`. The session runs in two phases. It records each of its own writes by the version in the answer of the server.
+
+- Phase 1.19: fixtures with `Ready=True`, `Ready=False` with `Failed`, and no status. The admin user sees each one with the state and the message of its status.
+- Phase 1.20: the session patches every fixture to `Ready=False` with `Unsupported`, except one that keeps `Ready=True`, as a failed patch leaves it (R2.25). Every policy of the page shows `Not enforced`.
+- The details of a fixture show the rules table. Only the fixture with generated rules shows their section.
+- The parts of a cell stand apart, read from their boxes.
+- The restricted user sees the Restricted state on Cluster Policies, and the policies of its two namespaces on Policies.
+- The session counts the objects of both kinds and reads the version of each, before and after it drives the views. Any change that is not its own write fails the session. A planted write by the session is seen failing once.
+- Neither process logs an error. The session leaves out one line: the Chromium error for a `403` answer to the probe, by its status and URL.
+
+With the real project, on the kind cluster `kyverno`, `integration/__tests__/classic-policies-kyverno.tests.ts`. The test reads each classic policy of `examples/environment/` with kubectl, context `kind-kyverno`. It runs the classifier and the 1.20 flag on the objects it read.
+
+- At 1.19.2, `READY` `True` gives `Ready`, and `READY` `False` gives `Not ready`.
+- At 1.20.0, every policy has `READY` `False` with the reason `Unsupported`, and the classifier gives `Not enforced`.
+
+Manual verification: none beyond the checks of the pull request in the three themes. A check on a real cluster is the last step of the roadmap, not part of this spec.
 
 ## Notes and deviations
 
 - 2026-12-15, decision of the maintainer: the integration sessions run on the definitions tier, so this spec depends on the spec of the test environment.
 - 2026-12-15, decision of the maintainer: the sidebar has a root entry "Kyverno" with the children "Cluster Policies" and "Policies".
-- 2026-12-15, decision of the maintainer: the details show the state, the settings and the rules table, and the generated rules when present.
+- 2026-12-15, decision of the maintainer: the details show the state, the settings and the rules table. Generated rules in the status show in the details too.
 - 2026-12-15, decision of the maintainer: every test runs on the local kind clusters. A check on a real cluster is the last step of the roadmap.
 - 2026-12-15, decision of the agent: the extension models `v1` only, as the Scope section explains.
+- 2026-12-15, decision of the agent, for approval: each page reads the 1.20 flag from its own kind, a narrowing of A7.
+- 2026-12-15, decision of the agent, for approval: each page probes its access with a list request of its own, because the host hides a denied list (F1, F2).

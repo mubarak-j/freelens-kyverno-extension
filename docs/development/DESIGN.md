@@ -13,7 +13,8 @@ The views follow the two users of the roadmap goal:
 
 - One root entry, "Kyverno", with an original monochrome icon. It opens the page `kyverno`.
 - Its children are text only: "Cluster Policies" and "Policies" (SPEC-0002).
-- Until the overview exists, the page `kyverno` shows the Cluster Policies list. The overview then takes the page.
+- The root opens the page `kyverno`. Until the overview exists, that page shows the Cluster Policies list. The overview then takes it.
+- Each child opens a page of its own, `clusterpolicies` and `policies`. The host shows the children as tabs on their pages.
 - If more kinds arrive, the children go into a few groups of the domain, such as policies and reports.
 
 ## Status
@@ -24,8 +25,8 @@ The classifiers are pure functions with unit tests. Each state maps to one token
 
 | State          | Token               | Meaning                                                            |
 | -------------- | ------------------- | ------------------------------------------------------------------ |
-| `Ready`        | `--colorOk`         | `Ready=True`, on a cluster before Kyverno 1.20                     |
-| `Not ready`    | `--colorError`      | `Ready=False`, on a cluster before Kyverno 1.20                    |
+| `Ready`        | `--colorOk`         | `Ready=True`, on a cluster not detected as Kyverno 1.20            |
+| `Not ready`    | `--colorError`      | `Ready=False`, on a cluster not detected as Kyverno 1.20           |
 | `Not enforced` | `--colorTerminated` | The cluster is Kyverno 1.20 or later, which runs no classic policy |
 | `Unknown`      | `--colorVague`      | No `Ready` condition, or a value outside the set                   |
 
@@ -37,8 +38,9 @@ Kyverno deprecates every version of `ClusterPolicy`, `Policy` and the `kyverno.i
 
 ## Restricted access
 
-A refusal is never shown as an empty list. If the user cannot list a kind, the view names the kind and the permission it takes. The view decides from the state of the store, never from a rules review or from the text of an error (SPEC-0001, A3).
+A refusal is never shown as an empty list. If the user cannot list a kind, the view names the kind and the permission it takes. The host hides a denied list from the page, so each page probes its access with a list request of its own (SPEC-0002). The view decides from the status code of that answer. It never decides from a rules review or from the text of an error (SPEC-0001, A3).
 
 ## Deviations from the kit
 
 - The details item of a classic policy shows the message of the `Ready` condition. For a user who can read the CRD, the generic item of the host shows the same message, and the extension cannot hide that item. For a restricted user, the host shows the message only on hover. So the item shows it in full for everyone (SPEC-0002).
+- The Stale state of the kit is left to the list of the host. It keeps its items while it reloads an expired watch, and the extension adds nothing (SPEC-0002).

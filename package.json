@@ -40,6 +40,7 @@
     "lint:check": "pnpm biome:check",
     "lint:fix": "pnpm biome:fix",
     "e2e:cluster:up": "scripts/e2e/cluster-up.sh",
+    "e2e:cluster:up:definitions": "scripts/e2e/cluster-up-definitions.sh",
     "e2e:cluster:down": "scripts/e2e/cluster-down.sh",
     "knip": "pnpm dlx knip@6.45.1 --dependencies --files --no-gitignore --no-config-hints",
     "knip:check": "pnpm \"/^knip:(development|production)\\$/\"",

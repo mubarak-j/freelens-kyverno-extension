@@ -125,15 +125,17 @@ pnpm trunk:check
 
 ### Test environment
 
-The scripts in `scripts/e2e/` build a disposable [kind](https://kind.sigs.k8s.io/) cluster named `kyverno`, with a kubeconfig of its own in `.e2e/kubeconfig`. They never change your kubeconfig or its current context. They need Docker and [mise](https://mise.jdx.dev/), which installs the pinned versions of kind, kubectl and Helm.
+The scripts in `scripts/e2e/` build two disposable [kind](https://kind.sigs.k8s.io/) clusters, each with kubeconfigs of its own in `.e2e/`. `kyverno-definitions` holds the Kyverno CRDs and no controller, and the integration tests of the views run there. `kyverno` runs Kyverno itself. Both have a restricted user that can read the namespaces `team-a` and `team-b` only. The scripts never change your kubeconfig or its current context. They need Docker and [mise](https://mise.jdx.dev/), which installs the pinned versions of kind, kubectl and Helm.
 
 ```sh
-pnpm e2e:cluster:up                # Kyverno 1.19.2, the objects of examples/environment, then Kyverno 1.20.0
+pnpm e2e:cluster:up:definitions    # kyverno-definitions: the Kyverno CRDs, in about a minute
+pnpm e2e:cluster:up                # kyverno: Kyverno 1.19.2, the objects of examples/environment, then Kyverno 1.20.0
 pnpm e2e:cluster:up --no-upgrade   # The same, staying on Kyverno 1.19.2
-pnpm e2e:cluster:down              # Delete that cluster, and nothing else
+pnpm e2e:cluster:down              # Delete kyverno, and nothing else
+pnpm e2e:cluster:down --definitions  # Delete kyverno-definitions, and nothing else
 ```
 
-To read the cluster, name its kubeconfig and context: `kubectl --kubeconfig .e2e/kubeconfig --context kind-kyverno get clusterpolicies`.
+To read a cluster, name its kubeconfig and context: `kubectl --kubeconfig .e2e/kubeconfig --context kind-kyverno get clusterpolicies`. The restricted user has `.e2e/<cluster>-restricted.kubeconfig`, with the context `kind-<cluster>-restricted`. Its token lasts 24 hours, and each run of the up script writes a new one.
 
 ### Integration tests
 
@@ -150,17 +152,14 @@ pnpm build
 pnpm test:integration
 ```
 
-The tests install the checkout in place. They replace any other installation of the extension in Freelens dev. The current test only installs the extension and needs no cluster. If Freelens dev does not answer, the tests are skipped.
+The tests install the checkout in place. They replace any other installation of the extension in Freelens dev. If Freelens dev does not answer, or the test cluster is not running, the tests are skipped.
 
-If a later session uses a [kind](https://kind.sigs.k8s.io/) cluster, add its kubeconfig in Preferences > Kubernetes > Kubeconfig Syncs. Freelens dev lists no cluster until then. For example:
-
-```sh
-kubectl config view --minify --flatten --context kind-kind > ~/kind-kind.kubeconfig
-```
+Before the first run, create the test cluster with `pnpm e2e:cluster:up:definitions`. Then add both of its kubeconfigs in Preferences > Kubernetes > Kubeconfig Syncs of Freelens dev: `.e2e/kyverno-definitions.kubeconfig` and `.e2e/kyverno-definitions-restricted.kubeconfig`. Freelens dev lists no cluster until then. The tests set the accessible namespaces of the restricted cluster in its settings, in the profile of Freelens dev.
 
 Optional variables:
 
-- `TEST_KIND_CLUSTER_NAME`: the kind cluster, `kind` by default, used through the context `kind-<name>`.
+- `TEST_KIND_CLUSTER_NAME`: the test cluster, `kyverno-definitions` by default, or `kyverno`. It is used through the context `kind-<name>`.
+- `TEST_KUBECONFIG`: the kubeconfig of that cluster, the one in `.e2e/` by default.
 - `FREELENS_CDP_URL`: the CDP endpoint of Freelens dev, `http://127.0.0.1:9223` by default.
 - `FREELENS_MAIN_LOG`: a log of the main process to check for errors, such as its `lens.log`. Without it, only the errors of the renderer are checked.
 

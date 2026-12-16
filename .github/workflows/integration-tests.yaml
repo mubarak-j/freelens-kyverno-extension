@@ -7,28 +7,65 @@ on:
   pull_request:
     branches:
       - "**"
+  # Every night, both tiers, as the kit asks for the tests of the real project.
+  schedule:
+    - cron: 17 3 * * *
   workflow_dispatch: {}
 
 permissions:
   contents: read
 
-env:
-  kind_version: 0.33.0 # datasource=github-releases depName=kubernetes-sigs/kind
-  kubernetes_version: 1.37.0 # datasource=docker depName=kindest/node
-
 jobs:
+  # The tiers of the test environment that the run needs (SPEC-0003, "CI"). The
+  # definitions tier runs always. The tier of the real project runs on main,
+  # every night and on dispatch, and on a pull request only when the change
+  # touches the environment, the main process, the shared code, the toolchain
+  # or a test that runs there.
+  scope:
+    name: scope
+
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Choose the tiers
+        id: matrix
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          paths='^(scripts/e2e/|examples/environment/|integration/environment/|src/main/|src/common/|mise\.toml$|mise\.lock$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.nvmrc$|\.github/workflows/integration-tests\.yaml$|integration/__tests__/(extension-helpers\.ts|environment\.tests\.ts|.*-kyverno\.tests\.ts)$)'
+          tiers='"kyverno-definitions"'
+          if [[ ${EVENT} != pull_request ]] || git diff --name-only "${BASE}" HEAD | grep -qE "${paths}"; then
+            tiers='"kyverno-definitions","kyverno"'
+          fi
+          # The Freelens releases the extension supports, by their tags.
+          echo "matrix={\"freelens_version\":[\"v2.1.0\"],\"tier\":[${tiers}]}" >> "${GITHUB_OUTPUT}"
+
   test-integration:
-    name: "integration tests with Freelens ${{ matrix.freelens_version }}"
+    name: "integration tests with Freelens ${{ matrix.freelens_version }} on ${{ matrix.tier }}"
+
+    needs: scope
 
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          # The Freelens releases the extension supports, by their tags.
-          - freelens_version: v2.1.0
+      matrix: ${{ fromJSON(needs.scope.outputs.matrix) }}
 
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60
+    # The tier of the real project installs Kyverno twice, and is not a
+    # required check (SPEC-0003, "CI").
+    timeout-minutes: ${{ matrix.tier == 'kyverno' && 90 || 60 }}
+    continue-on-error: ${{ matrix.tier == 'kyverno' }}
 
     env:
       DO_NOT_TRACK: "1"
@@ -40,7 +77,7 @@ jobs:
       - name: Prepare the report of the tests
         shell: bash
         env:
-          JOB: integration tests with Freelens ${{ matrix.freelens_version }}
+          JOB: integration tests with Freelens ${{ matrix.freelens_version }} on ${{ matrix.tier }}
         run: |
           mkdir -p "${RUNNER_TEMP}/junit"
           printf '%s\n' "${JOB}" > "${RUNNER_TEMP}/junit/job.txt"
@@ -260,28 +297,46 @@ jobs:
           path: freelens/freelens/binaries
           key: ${{ steps.binaries-cache-restore.outputs.cache-primary-key }}
 
-      - name: Start KinD cluster
-        uses: helm/kind-action@v1
-        with:
-          cluster_name: freelens
-          version: v${{ env.kind_version }}
-          node_image: kindest/node:v${{ env.kubernetes_version }}
-          wait: 5m
+      # The scripts of the test environment create the cluster of the tier, with
+      # the kubeconfigs of the admin and the restricted user in .e2e/, at the
+      # pins of scripts/e2e/versions.yaml (SPEC-0003).
+      - name: Create the test cluster
+        run: |
+          if [[ "${TIER}" == kyverno ]]; then
+            scripts/e2e/cluster-up.sh
+          else
+            scripts/e2e/cluster-up-definitions.sh
+          fi
+        env:
+          TIER: ${{ matrix.tier }}
+
+      # The sessions run kubectl at the version of the test cluster.
+      - name: Put kubectl on the path
+        run: |
+          version="$(mise x -- yq -r .kubernetes scripts/e2e/versions.yaml)"
+          dirname "$(mise x "kubectl@${version}" -- which kubectl)" >> "${GITHUB_PATH}"
 
       # FREELENS_INTEGRATION_TESTING_DIR gives Freelens dev a fresh profile; the
       # app accepts it only under the system's temporary directory. A dev
       # profile syncs no kubeconfig by default, so the profile is seeded with
-      # one sync entry: a file with the kind cluster alone. The catalog then
-      # lists that cluster and nothing else.
+      # two sync entries: the kubeconfigs of the admin and of the restricted
+      # user, each with the test cluster alone. The catalog then lists these
+      # two and nothing else. No step uploads them.
       - name: Seed the Freelens dev profile
         run: |
-          kubeconfig="${RUNNER_TEMP}/kind-freelens.kubeconfig"
-          kubectl config view --minify --flatten --context kind-freelens > "$kubeconfig"
+          if [[ "${TIER}" == kyverno ]]; then
+            admin="${GITHUB_WORKSPACE}/.e2e/kubeconfig"
+          else
+            admin="${GITHUB_WORKSPACE}/.e2e/${TIER}.kubeconfig"
+          fi
+          restricted="${GITHUB_WORKSPACE}/.e2e/${TIER}-restricted.kubeconfig"
           mkdir -p "${FREELENS_INTEGRATION_TESTING_DIR}/FreelensDev"
-          KUBECONFIG_FILE="$kubeconfig" yq -n -o json '.preferences.syncKubeconfigEntries = [{"filePath": strenv(KUBECONFIG_FILE)}]' \
+          ADMIN="${admin}" RESTRICTED="${restricted}" mise x -- yq -n -o json \
+            '.preferences.syncKubeconfigEntries = [{"filePath": strenv(ADMIN)}, {"filePath": strenv(RESTRICTED)}]' \
             > "${FREELENS_INTEGRATION_TESTING_DIR}/FreelensDev/lens-user-store.json"
           cat "${FREELENS_INTEGRATION_TESTING_DIR}/FreelensDev/lens-user-store.json"
         env:
+          TIER: ${{ matrix.tier }}
           FREELENS_INTEGRATION_TESTING_DIR: /tmp/freelens-integration-testing
 
       # Freelens dev, as a developer runs it, with its CDP endpoint on port
@@ -312,8 +367,9 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
 
-      # The tests run one session against the app: the install test. The
-      # sessions of the extension's views come with the specs of its features.
+      # The tests run the sessions against the app: the install test and the
+      # test environment. The sessions of the extension's views come with the
+      # specs of its features.
       #
       # The tests are deterministic, so a failure is not retried. A failing view
       # costs one view timeout. junit is the input of the report, see "Test
@@ -322,13 +378,13 @@ jobs:
         run: timeout 600 pnpm --color=always test:integration --reporter=verbose --reporter=github-actions --includeTaskLocation --reporter=junit --outputFile.junit="${RUNNER_TEMP}/junit/integration-tests.xml"
         env:
           FREELENS_MAIN_LOG: ${{ runner.temp }}/freelens-dev.log
-          TEST_KIND_CLUSTER_NAME: freelens
+          TEST_KIND_CLUSTER_NAME: ${{ matrix.tier }}
 
       - name: Upload the report of the tests
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: junit-integration-tests-${{ matrix.freelens_version }}
+          name: junit-integration-tests-${{ matrix.freelens_version }}-${{ matrix.tier }}
           path: ${{ runner.temp }}/junit/
           retention-days: 7
           # a re-run of the job replaces the report of its earlier attempt

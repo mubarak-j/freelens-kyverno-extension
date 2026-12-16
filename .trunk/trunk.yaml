@@ -145,11 +145,13 @@ lint:
         - "**"
         - "!examples/**"
         - "!integration/fixtures/**"
+        - "!integration/environment/**"
     - linters:
         - biome
       paths:
         - examples/**
         - integration/fixtures/**
+        - integration/environment/**
     # Vitest/testing-library snapshots are generated artifacts whose DOM
     # serializer emits whitespace-only lines (e.g. indented empty elements and
     # inline SVG <style> blocks). git-diff-check only flags such lines when they

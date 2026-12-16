@@ -38,6 +38,7 @@
       "**/build/*.{js,cjs,mjs}",
       "!**/examples/**",
       "!**/integration/fixtures/**",
+      "!**/integration/environment/**",
       "!**/pnpm-lock.yaml",
       "!**/pnpm-workspace.yaml"
     ]

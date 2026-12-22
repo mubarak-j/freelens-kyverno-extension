@@ -1,6 +1,6 @@
 # SPEC-0002: ClusterPolicy and Policy lists and details
 
-- **Status:** Approved
+- **Status:** Verified
 - **Milestone:** `M1` (see [ROADMAP.md](../development/ROADMAP.md))
 - **Reviewed project:** Kyverno `v1.20.0` (commit `f666af0`), and `v1.19.2` (commit `e63308f`) as the release before it
 - **Freelens:** `v2.2.0` (commit `29ebe74`)

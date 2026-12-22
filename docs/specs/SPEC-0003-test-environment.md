@@ -1,6 +1,6 @@
 # SPEC-0003: Test environment, the definitions tier and the fixtures
 
-- **Status:** Implemented
+- **Status:** Verified
 - **Milestone:** `M1` (see [ROADMAP.md](../development/ROADMAP.md))
 - **Reviewed project:** Kyverno `v1.20.0` (commit `f666af0`), chart `3.10.0`
 - **Freelens:** `v2.1.0` (commit `c4700f9`)

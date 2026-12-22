@@ -22,7 +22,7 @@ Status values: `Planned`, `Draft` (the spec is written, not approved), `Approved
 | Feature                                                                                                   | Spec                                                | Status  |
 | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------- |
 | Reconnaissance, and how the extension reaches a cluster                                                   | [SPEC-0001](../specs/SPEC-0001-reconnaissance.md)   | Done    |
-| Test environment: the definitions tier and the fixtures, next to the real project                         | [SPEC-0003](../specs/SPEC-0003-test-environment.md) | In PR   |
+| Test environment: the definitions tier and the fixtures, next to the real project                         | [SPEC-0003](../specs/SPEC-0003-test-environment.md) | Done    |
 | `ClusterPolicy` and `Policy`: lists and details, with the state `Not enforced` on 1.20                    | SPEC-NNNN                                           | Planned |
 | `kyverno.io` `PolicyException`: list and details, with its group                                          | SPEC-NNNN                                           | Planned |
 | `ImageValidatingPolicy` and `NamespacedImageValidatingPolicy`: lists and details                          | SPEC-NNNN                                           | Planned |

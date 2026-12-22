@@ -15,7 +15,6 @@ import {
   applyFixture,
   appReady,
   changedObjects,
-  clearNamespaceFilter,
   closeDetails,
   connectApp,
   disconnectKindCluster,
@@ -27,6 +26,7 @@ import {
   openKindCluster,
   recordObjects,
   removeFixture,
+  selectAllNamespaces,
   setRestrictedNamespaces,
 } from "./extension-helpers";
 
@@ -122,7 +122,7 @@ describe.skipIf(kindClusterName !== "kyverno-definitions" || !(await appReady({ 
     async function openAsAdmin(pageId: string): Promise<Frame> {
       const frame = await openKindCluster(session, { selectNamespace: false });
 
-      await clearNamespaceFilter(frame);
+      await selectAllNamespaces(frame);
       await openExtensionPage(frame, pageId);
 
       return frame;
@@ -187,7 +187,7 @@ describe.skipIf(kindClusterName !== "kyverno-definitions" || !(await appReady({ 
 
       const frame = await openKindCluster(session, { restricted: true, selectNamespace: false });
 
-      await clearNamespaceFilter(frame);
+      await selectAllNamespaces(frame);
       await openExtensionPage(frame, "clusterpolicies");
 
       const message = frame.getByTestId("classic-policies-message");

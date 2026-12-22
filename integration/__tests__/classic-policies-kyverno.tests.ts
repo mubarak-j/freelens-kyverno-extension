@@ -12,7 +12,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   appReady,
-  clearNamespaceFilter,
   connectApp,
   disconnectKindCluster,
   installExtension,
@@ -20,6 +19,7 @@ import {
   kubectl,
   openExtensionPage,
   openKindCluster,
+  selectAllNamespaces,
 } from "./extension-helpers";
 
 import type { AppSession } from "./extension-helpers";
@@ -88,7 +88,7 @@ describe.skipIf(kindClusterName !== "kyverno" || !(await appReady({ cluster: tru
 
       const frame = await openKindCluster(session, { selectNamespace: false });
 
-      await clearNamespaceFilter(frame);
+      await selectAllNamespaces(frame);
 
       for (const [pageId, items] of Object.entries(pages)) {
         await openExtensionPage(frame, pageId);

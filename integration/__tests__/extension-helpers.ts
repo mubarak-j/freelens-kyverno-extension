@@ -910,11 +910,14 @@ export async function openExtensionPage(frame: Frame, pageId: string) {
 }
 
 /**
- * Clears the namespace filter of the cluster, so that the lists show every
- * namespace the user may read. The profile keeps the filter between runs.
+ * Selects all namespaces in the namespace filter of the cluster, so that the
+ * lists show every namespace the user may read. An empty selection means all
+ * of them. `clearSelected()` would reset the filter to its default instead,
+ * the namespace of the kubeconfig context. The profile keeps the filter
+ * between runs.
  */
-export async function clearNamespaceFilter(frame: Frame) {
-  await frame.evaluate(() => globalThis.FreelensExtensionApi.Renderer?.K8sApi.namespaceStore.clearSelected());
+export async function selectAllNamespaces(frame: Frame) {
+  await frame.evaluate(() => globalThis.FreelensExtensionApi.Renderer?.K8sApi.namespaceStore.selectNamespaces([]));
 }
 
 /**

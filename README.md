@@ -13,9 +13,11 @@ This extension for the [Freelens](https://freelens.app) application shows the po
 
 Later 0.x releases add the image validating policies, the policy exceptions, the policy reports and the compliance of the cluster.
 
-![Cluster Policies list, dark theme](docs/screenshots/cluster-policies.png)
+![The Cluster Policies list: the action, the flags, the rule count, the state and the message of each policy, one of them not ready, dark theme](docs/screenshots/cluster-policies-dark.png)
 
-![Cluster policy details, dark theme](docs/screenshots/cluster-policy-details.png)
+![The Policies list in all namespaces, with the namespace of each policy, dark theme](docs/screenshots/policies-dark.png)
+
+![The details of an image verification policy: its state, settings, rules and generated rules, dark theme](docs/screenshots/cluster-policy-details-dark.png)
 
 ## Requirements
 

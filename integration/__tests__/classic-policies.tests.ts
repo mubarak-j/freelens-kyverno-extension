@@ -171,6 +171,11 @@ describe.skipIf(kindClusterName !== "kyverno-definitions" || !(await appReady({ 
         await row(frame, name).getByText(name, { exact: true }).click();
         await details.getByText("require-team-label", { exact: true }).first().waitFor(viewTimeout);
 
+        // A table in the drawer can collapse to no height while its rows stay in the DOM.
+        const rules = details.locator(".Table").filter({ has: frame.getByText("require-team-label", { exact: true }) });
+
+        expect((await rules.boundingBox())?.height).toBeGreaterThan(0);
+
         expect(await details.getByText("Validate", { exact: true }).count()).toBeGreaterThan(0);
         expect(await details.getByTestId("generated-rules").count()).toBe(generated);
         expect(await details.locator(".ErrorBoundary").count()).toBe(0);

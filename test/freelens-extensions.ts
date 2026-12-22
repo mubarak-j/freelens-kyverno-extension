@@ -82,6 +82,7 @@ const text =
     createElement("div", { "data-testid": testId }, children);
 
 // The list layout renders the header titles and the cells of each item, or a spinner until it is ready.
+// As in the host, a cell belongs to the header entry of the same index, and `data-column` names it.
 function KubeObjectListLayout(props: {
   isReady?: boolean;
   store: { items: unknown[] };
@@ -100,7 +101,11 @@ function KubeObjectListLayout(props: {
       createElement(
         "div",
         { key: index, "data-testid": "row" },
-        ...props.renderTableContents(item).map((cell, column) => createElement("span", { key: column }, cell)),
+        ...props
+          .renderTableContents(item)
+          .map((cell, column) =>
+            createElement("span", { key: column, "data-column": props.renderTableHeader[column]?.title }, cell),
+          ),
       ),
     ),
   );

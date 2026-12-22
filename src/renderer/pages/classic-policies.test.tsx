@@ -10,9 +10,12 @@ import { ClusterPoliciesPage, NOTICE, PoliciesPage } from "./classic-policies";
 
 const status = (code: number, message = "denied") => ({ kind: "Status", code, message });
 
+// The page keeps the first `context` it reads, so every test changes this one object.
+const context = { contextNamespaces: [] as string[], isLoadingAll: () => context.contextNamespaces.length === 0 };
+
 function serve(model: typeof ClusterPolicy | typeof Policy, items: unknown[], namespaces: string[] = []) {
   // The store of the host has no `context`: the page reads it from a store of the extension API.
-  const context = { contextNamespaces: namespaces, isLoadingAll: () => namespaces.length === 0 };
+  context.contextNamespaces = namespaces;
 
   vi.spyOn(model, "getStore").mockReturnValue({ items } as never);
   vi.spyOn(Renderer.K8sApi.KubeObjectStore.prototype, "context", "get").mockReturnValue(context as never);
@@ -59,6 +62,36 @@ describe("the classic policy pages", () => {
     expect(within(row).getByText("no-status")).toBeDefined();
     expect(within(row).getAllByText("N/A")).toHaveLength(2); // the Action column and the Message column
     expect(within(row).getByText("Unknown")).toBeDefined();
+  });
+
+  it("puts each cell under its header on both pages", async () => {
+    answerProbe(() => Promise.resolve([]));
+
+    for (const [model, Page, namespace] of [
+      [ClusterPolicy, ClusterPoliciesPage, undefined],
+      [Policy, PoliciesPage, "team-a"],
+    ] as const) {
+      serve(model, [
+        new model({
+          apiVersion: "kyverno.io/v1",
+          kind: model.kind,
+          metadata: { name: "columns", namespace, selfLink: `${model.apiBase}/columns` },
+          spec: { rules: [] },
+        } as never),
+      ]);
+
+      const { unmount } = render(<Page />);
+      const row = await screen.findByTestId("row");
+      const column = (text: string) =>
+        within(row).getByText(text).closest("[data-column]")?.getAttribute("data-column");
+
+      expect(column("columns")).toBe("Name");
+      expect(column("Unknown")).toBe("State");
+      expect(column("age")).toBe("Age");
+      unmount();
+      vi.restoreAllMocks();
+      answerProbe(() => Promise.resolve([]));
+    }
   });
 
   it("shows the restricted state", async () => {

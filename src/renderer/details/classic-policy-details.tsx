@@ -101,7 +101,8 @@ function ClassicPolicyDetails({
       {rules.length > 0 && (
         <>
           <DrawerTitle>Rules</DrawerTitle>
-          <Table className={styles.rules}>
+          {/* A scrollable table is a flex item of the drawer through `display: contents`, and shrinks to no height. */}
+          <Table className={styles.rules} scrollable={false}>
             <TableHead>
               <TableCell>Name</TableCell>
               <TableCell>Type</TableCell>

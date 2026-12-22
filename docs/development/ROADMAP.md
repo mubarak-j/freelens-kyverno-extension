@@ -8,7 +8,8 @@ The extension is built for Freelens `2.2.0`. It follows Kyverno `1.20.0` and `1.
 
 ## Releases
 
-- **`0.1.0`**: milestone M1, for Kyverno 1.19 and 1.20. It is read-only. It shows the classic and the image validating policies, their reports, the blocked requests and the compliance of the cluster.
+- **`0.1.0`**: the lists and details of `ClusterPolicy` and `Policy` ([SPEC-0002](../specs/SPEC-0002-classic-policies.md)), for Kyverno 1.19 and 1.20. It is read-only. `0.1.1` fixes a header and is the first version with provenance ([SPEC-0004](../specs/SPEC-0004-first-release.md)).
+- **`0.2.0` and later `0.x`**: the other features of M1, each in a minor release once its spec is Verified. They add the image validating policies, the reports, the blocked requests and the compliance of the cluster. Milestone M1 ends with the last of them.
 - **`1.0.0`**: milestones M2 to M4.
 
 ## Feature inventory and milestones
@@ -19,18 +20,19 @@ Status values: `Planned`, `Draft` (the spec is written, not approved), `Approved
 
 ### M1 - Policies, reports and compliance (read-only)
 
-| Feature                                                                                                   | Spec                                                | Status  |
-| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------- |
-| Reconnaissance, and how the extension reaches a cluster                                                   | [SPEC-0001](../specs/SPEC-0001-reconnaissance.md)   | Done    |
-| Test environment: the definitions tier and the fixtures, next to the real project                         | [SPEC-0003](../specs/SPEC-0003-test-environment.md) | Done    |
-| `ClusterPolicy` and `Policy`: lists and details, with the state `Not enforced` on 1.20                    | [SPEC-0002](../specs/SPEC-0002-classic-policies.md) | Done    |
-| `kyverno.io` `PolicyException`: list and details, with its group                                          | SPEC-NNNN                                           | Planned |
-| `ImageValidatingPolicy` and `NamespacedImageValidatingPolicy`: lists and details                          | SPEC-NNNN                                           | Planned |
-| `PolicyReport` and `ClusterPolicyReport`: lists and details, and the `openreports.io` notice              | SPEC-NNNN                                           | Planned |
-| The Policy section on the details of Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and CronJob | SPEC-NNNN                                           | Planned |
-| The blocked requests view                                                                                 | SPEC-NNNN                                           | Planned |
-| The overview: compliance rates, most failures and recent blocked requests                                 | SPEC-NNNN                                           | Planned |
-| The pass before the milestone review, with its report                                                     | SPEC-NNNN                                           | Planned |
+| Feature                                                                                                   | Spec                                                | Status   |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | -------- |
+| Reconnaissance, and how the extension reaches a cluster                                                   | [SPEC-0001](../specs/SPEC-0001-reconnaissance.md)   | Done     |
+| Test environment: the definitions tier and the fixtures, next to the real project                         | [SPEC-0003](../specs/SPEC-0003-test-environment.md) | Done     |
+| `ClusterPolicy` and `Policy`: lists and details, with the state `Not enforced` on 1.20                    | [SPEC-0002](../specs/SPEC-0002-classic-policies.md) | Done     |
+| `kyverno.io` `PolicyException`: list and details, with its group                                          | SPEC-NNNN                                           | Planned  |
+| `ImageValidatingPolicy` and `NamespacedImageValidatingPolicy`: lists and details                          | SPEC-NNNN                                           | Planned  |
+| `PolicyReport` and `ClusterPolicyReport`: lists and details, and the `openreports.io` notice              | SPEC-NNNN                                           | Planned  |
+| The Policy section on the details of Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and CronJob | SPEC-NNNN                                           | Planned  |
+| The blocked requests view                                                                                 | SPEC-NNNN                                           | Planned  |
+| The overview: compliance rates, most failures and recent blocked requests                                 | SPEC-NNNN                                           | Planned  |
+| The first release `0.1.0`, trusted publishing and the marketplace entry                                   | [SPEC-0004](../specs/SPEC-0004-first-release.md)    | Approved |
+| The pass before the milestone review, with its report                                                     | SPEC-NNNN                                           | Planned  |
 
 The spec of the test environment comes first, because the sessions of every view run on its definitions tier. The spec of the classic policy lists comes next. Probe P6 settled spike S1 of SPEC-0001 for the host, and that spec takes up the rest for the extension (SPEC-0001, S1, "Result of P6"). The spec of the overview carries spikes S2 and S3.
 
@@ -61,7 +63,7 @@ The first write spec sets the ground rules of every action of the milestone. Not
 
 ## Before the first release
 
-- Plan the first publish to npm under the scope `@mubarak-j`. Find out whether trusted publishing can create a package that does not exist yet. npm restricts tokens that bypass two-factor authentication from January 2027.
+- The first publish to npm under the scope `@mubarak-j` is `0.1.0` of [SPEC-0004](../specs/SPEC-0004-first-release.md). npm documents trusted publishing only for a package that exists. In January 2027, npm removes direct publishing with a granular token.
 
 ## Out of scope
 
@@ -77,6 +79,7 @@ One line for each decision taken after the approval of this roadmap:
 - 2026-12-14: the first release supports Kyverno 1.19 and 1.20, not 1.18. A reconnaissance of 1.18 moves to M2. Decided by the maintainer before the approval of this roadmap.
 - 2026-12-15: every test runs on the local kind clusters. A read-only check on a real cluster is the last step of the roadmap. Decided by the maintainer.
 - 2026-12-22: the extension requires Freelens 2.2.0, not 2.1.0. With 2.2.0, an extension reads the HTTP status of a failed request through a public API (freelensapp/freelens#3372). Decided by the maintainer.
+- 2026-12-22: `0.1.0` ships the views of SPEC-0002 alone, before January 2027, so that the package exists before npm removes direct publishing with a token. The other features of M1 follow in later `0.x` releases. Decided by the maintainer.
 
 ## Release criteria for v1.0.0
 

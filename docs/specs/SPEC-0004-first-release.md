@@ -106,4 +106,5 @@ No step reads or writes a cluster beyond the test clusters of SPEC-0003. The tok
 
 ## Notes and deviations
 
-None yet.
+- 2026-12-22, decision of the agent: the tarball of the check comes from `pnpm pack`, not from `pnpm pack:dev`. `pack:dev` bumps the version to a prerelease, and the check needs the version `0.1.0`.
+- 2026-12-22, check before `0.1.0`, by the agent. The official Freelens 2.2.0 ran with a fresh profile that lists the test cluster `kyverno` alone. The tarball of `0.1.0`, with its `.sha256` beside it, installed from the Extensions page as Enabled. On Kyverno 1.20.0, the Policies list showed its policy, and both cluster policies showed `Not enforced`. The details showed the rules table and the generated rules. Neither process logged an error. The README screenshots come from this run.

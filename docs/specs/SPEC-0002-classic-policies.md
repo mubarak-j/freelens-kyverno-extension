@@ -1,11 +1,11 @@
 # SPEC-0002: ClusterPolicy and Policy lists and details
 
-- **Status:** Draft
+- **Status:** Approved
 - **Milestone:** `M1` (see [ROADMAP.md](../development/ROADMAP.md))
 - **Reviewed project:** Kyverno `v1.20.0` (commit `f666af0`), and `v1.19.2` (commit `e63308f`) as the release before it
-- **Freelens:** `v2.1.0` (commit `c4700f9`)
-- **Dependencies:** [SPEC-0001](SPEC-0001-reconnaissance.md), and the spec of the test environment (roadmap `M1`, not written yet). The section "What this spec needs from the test environment" lists what it takes from that spec.
-- **Approval:** Pending
+- **Freelens:** `v2.2.0` (commit `29ebe74`)
+- **Dependencies:** [SPEC-0001](SPEC-0001-reconnaissance.md), and [SPEC-0003](SPEC-0003-test-environment.md), the test environment. The section "What this spec needs from the test environment" lists what it takes from that spec.
+- **Approval:** the maintainer, 2026-12-22, the spec with the changes of that day for Freelens 2.2.0, and its three decisions for approval
 
 ## Goal
 
@@ -19,17 +19,18 @@ These sources are a functional and domain reference only. Nothing is copied from
 - The facts of SPEC-0001 about the kinds: R1.1 to R1.5, R1.38 to R1.49, and R2.1 to R2.38.
 - The facts of SPEC-0001 about permissions and the host: R6, R7 and probe P6.
 - The decisions of SPEC-0001 that this spec applies: A3, A5, A7 and the status model H1.
-- Freelens `v2.1.0`, read for the facts F1 to F5 below.
+- Freelens `v2.2.0`, read for the facts F1 to F5 below.
 
 ## Facts read for this spec
 
-Each fact was read in Freelens `v2.1.0`, `FL` as in SPEC-0001.
+Each fact was read in Freelens `v2.2.0`, `FL` as in SPEC-0001. The draft read Freelens `v2.1.0`, where F1 to F3 differed (see Notes and deviations).
 
-- **F1.** `KubeObjectListLayout` always subscribes its stores with an `onLoadFailure` callback. The errors go into a private list of the layout, which shows them as a warning icon (`FL packages/core/src/renderer/components/kube-object-list-layout/kube-object-list-layout.tsx:146-153`).
-- **F2.** With that callback, a failed list clears the store and returns no items. `loadAll` then sets `isLoaded` to `true` and `failedLoading` to `false` (`FL packages/core/src/common/k8s-api/kube-object.store.ts:257-278, 330-336`). So a page sees a denied list as an empty, loaded store, as P6.2 shows. The extension API exposes no signal of the failure.
-- **F3.** If a `GET` answers `403`, the request rejects with the parsed body, the Kubernetes `Status` with a public `code`. If the body is not JSON, it rejects with the text. Any other failure rejects with a `JsonApiErrorParsed`, which keeps the `Status` in a private field (`FL packages/utility-features/json-api/src/json-api.ts:107-122, 241-266`).
-- **F4.** For each page, the host takes the first menu entry that targets it. If that entry has a parent, the page renders inside the tabs of its siblings (`FL packages/core/src/renderer/routes/extension-route-registrator.injectable.tsx:86-103`).
-- **F5.** An extension can create a `KubeApi` with `autoRegister: false`. The host then does not register it, so it does not replace the API that the host builds for the kind (`FL packages/core/src/extensions/common-api/k8s-api.ts:69-96`).
+- **F1.** `KubeObjectListLayout` subscribes its stores with an `onLoadFailure` callback that does nothing. It shows the `loadErrors` of its stores as a warning icon (`FL packages/core/src/renderer/components/kube-object-list-layout/kube-object-list-layout.tsx:110-135, 152-158`).
+- **F2.** With that callback, a failed list returns no items. `loadAll` then sets `isLoaded` to `true` and `failedLoading` to `false`. So a page sees a denied list as an empty, loaded store, as P6.2 shows (`FL packages/core/src/common/k8s-api/kube-object.store.ts:299-375, 377-436`).
+- **F2a.** The store keeps each failed list in its public `loadErrors`, as an `Error` with the rejection as its `cause` (`FL packages/core/src/common/k8s-api/kube-object.store.ts:193-211`). The message of the error names the API, not the namespace. So the store does not say which namespaces the user cannot read.
+- **F3.** A failed request rejects in one of three shapes. A `GET` with the answer `403` rejects with the parsed body: the Kubernetes `Status`, with a public `code`. A body that is not JSON comes as text. Any other failure rejects with a `JsonApiErrorParsed`. Its public `code` is the code of the `Status`, or else the HTTP status. `Renderer.K8sApi.getStatusCode` reads the code from each shape, also from the `cause` of an `Error`. It returns `undefined` for a text answer, a request without an answer and an aborted request (`FL packages/utility-features/json-api/src/json-api.ts:227-302, 458-464`, `FL packages/core/src/extensions/common-api/k8s-api.ts:111`).
+- **F4.** For each page, the host takes the first menu entry that targets it. If that entry has a parent, the page renders inside the tabs of its siblings (`FL packages/core/src/renderer/routes/extension-route-registrator.injectable.tsx:91-97`).
+- **F5.** An extension can create a `KubeApi` with `autoRegister: false`. The host then does not register it, so it does not replace the API that the host builds for the kind (`FL packages/core/src/extensions/common-api/k8s-api.ts:84-97`).
 
 ## Scope
 
@@ -91,7 +92,7 @@ The classifier is a pure function in `src/renderer/api/classic-policy.ts`. It ta
 - The details panel passes the object and the loaded items of the store of its kind.
 - The extension reads no version of Kyverno from a Deployment or an image tag (A7).
 
-Each page reads its own kind only, which narrows A7. A7 takes any readable classic policy of either kind. If `kyverno-init` did not patch some objects of one kind, the narrowing changes their state (R2.25). Otherwise it changes nothing. The notice of H1 shows on both pages in every case, so the user still reads that 1.20 enforces nothing. This deviation needs the approval of the maintainer with this spec.
+Each page reads its own kind only, which narrows A7. A7 takes any readable classic policy of either kind. If `kyverno-init` did not patch some objects of one kind, the narrowing changes their state (R2.25). Otherwise it changes nothing. The notice of H1 shows on both pages in every case, so the user still reads that 1.20 enforces nothing. The maintainer approved this deviation with this spec.
 
 Each state maps to a token of the theme, as `DESIGN.md` records:
 
@@ -114,12 +115,12 @@ Each state maps to a token of the theme, as `DESIGN.md` records:
 
 ### Access probe
 
-The host hides a denied list from the page (F1, F2), so each page probes the access itself. When the page mounts, and when the selected namespaces change, it sends a list request with `limit: 1`. The request goes through a `KubeApi` of the model that the page creates with `autoRegister: false` (F5). So the probe works before the host registers the API of the kind, and it sees a `404` if the cluster does not serve the kind:
+The store of the host shows a denied list as an empty one (F2). Its `loadErrors` do not name the denied namespaces (F2a). So each page probes the access itself. When the page mounts, and when the selected namespaces change, it sends a list request with `limit: 1`. The request goes through a `KubeApi` of the model that the page creates with `autoRegister: false` (F5). So the probe works before the host registers the API of the kind. If the cluster does not serve the kind, the probe sees a `404`:
 
 - the Cluster Policies page, one request at the cluster scope
 - the Policies page, one request at the cluster scope in the case where the host lists the whole cluster (R7.39), and otherwise one request for each selected namespace.
 
-The probe shows no data. The list stays the list of the host, which keeps it live. The page classifies each answer by the `code` of its Kubernetes `Status` (F3):
+The probe shows no data. The list stays the list of the host, which keeps it live. The page classifies each answer by its status code (F3):
 
 | Answer            | Result                                                |
 | ----------------- | ----------------------------------------------------- |
@@ -129,7 +130,7 @@ The probe shows no data. The list stays the list of the host, which keeps it liv
 | Any other failure | Failed, with the message of the `Status`              |
 | Aborted           | Ignored. The page probes again on its next mount      |
 
-The extension reads the code in one typed function, `src/renderer/api/access.ts`. A `403` comes as a plain `Status` with a public `code` (F3). Any other failure keeps its `Status` in a private field of the host (F3), so the function reads that field, with a unit test of its shape. If no code is found, the answer counts as Failed, never as Allowed or Denied. The maintainer asked Freelens for a public accessor in freelensapp/freelens#3372. If Freelens adds it, the function reads it instead.
+The extension classifies the answer in one typed function, `src/renderer/api/access.ts`. If the signal of the probe is aborted, the function ignores the answer. Otherwise it reads the code with `Renderer.K8sApi.getStatusCode` (F3). If no code is found, the answer counts as Failed, never as Allowed or Denied. The function reads no private field of the host.
 
 `AGENTS.md` says that the `KubeApi` subclass of a model is never instantiated. The probe is the one exception, and the implementation updates `AGENTS.md` to say so.
 
@@ -245,8 +246,9 @@ Manual verification: none beyond the checks of the pull request in the three the
 - 2026-12-15, decision of the maintainer: the details show the state, the settings and the rules table. Generated rules in the status show in the details too.
 - 2026-12-15, decision of the maintainer: every test runs on the local kind clusters. A check on a real cluster is the last step of the roadmap.
 - 2026-12-15, decision of the agent: the extension models `v1` only, as the Scope section explains.
-- 2026-12-15, decision of the agent, for approval: each page reads the 1.20 flag from its own kind, a narrowing of A7.
-- 2026-12-15, decision of the agent, for approval: each page probes its access with a list request of its own. The host hides a denied list (F1, F2).
-- 2026-12-15, decision of the agent, for approval: the root entry and the child "Cluster Policies" open the same list until the overview exists. `DESIGN.md` declares this.
+- 2026-12-15, decision of the agent, approved by the maintainer on 2026-12-22: each page reads the 1.20 flag from its own kind, a narrowing of A7.
+- 2026-12-15, decision of the agent, approved by the maintainer on 2026-12-22: each page probes its access with a list request of its own. The store shows a denied list as an empty one and does not name the denied namespaces (F2, F2a).
+- 2026-12-15, decision of the agent, approved by the maintainer on 2026-12-22: the root entry and the child "Cluster Policies" open the same list until the overview exists. `DESIGN.md` declares this.
+- 2026-12-22, decision of the maintainer: the extension requires Freelens 2.2.0 (roadmap, "Changes of scope"). The facts F1 to F5 were read again in `v2.2.0`. In `v2.1.0`, the list layout kept the errors in a private list. The code of a failure other than `403` was in a private field. The probe now reads the code with `getStatusCode`, from freelensapp/freelens#3372. F2a is new.
 - 2026-12-15, decision of the agent: `AGENTS.md`, "Adding an API", step 8 asks for the CRD and a test object in `examples/`. The CRDs come from the official chart, never as a copy, and `examples/environment/` holds the synthetic objects. So this spec adds no CRD to `examples/`.
-- If the maintainer approves the narrowing of A7, the implementation updates `ARCHITECTURE.md`, which states A7 as approved.
+- The maintainer approved the narrowing of A7. So the implementation updates `ARCHITECTURE.md`, which states A7 without the narrowing.

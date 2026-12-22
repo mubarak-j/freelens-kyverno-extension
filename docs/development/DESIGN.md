@@ -38,7 +38,7 @@ Kyverno deprecates every version of `ClusterPolicy`, `Policy` and the `kyverno.i
 
 ## Restricted access
 
-A refusal is never shown as an empty list. If the user cannot list a kind, the view names the kind and the permission it takes. The host hides a denied list from the page, so each page probes its access with a list request of its own (SPEC-0002). The view decides from the status code of that answer. It never decides from a rules review or from the text of an error (SPEC-0001, A3).
+A refusal is never shown as an empty list. If the user cannot list a kind, the view names the kind and the permission it takes. The store of the host shows a denied list as an empty one. So each page probes its access with a list request of its own (SPEC-0002). The view decides from the status code of that answer. It never decides from a rules review or from the text of an error (SPEC-0001, A3).
 
 ## Deviations from the kit
 

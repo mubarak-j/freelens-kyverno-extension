@@ -167,7 +167,9 @@ function ClassicPoliciesList({
           yesNo(object.spec.admission),
           String(object.spec.rules?.length ?? 0),
           <PolicyState key="state" state={getState(object, kyverno120)} />,
-          <WithTooltip key="message">{message}</WithTooltip>,
+          <WithTooltip key="message" data-testid="policy-message">
+            {message}
+          </WithTooltip>,
           <KubeObjectAge key="age" object={object} />,
         ].filter((cell) => cell !== undefined);
       }}

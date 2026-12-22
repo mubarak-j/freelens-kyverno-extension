@@ -759,7 +759,7 @@ export function kubectl(...args: string[]): string {
 /**
  * Closes the details drawer if it is open: a click on a row toggles it.
  */
-async function closeDetails(frame: Frame) {
+export async function closeDetails(frame: Frame) {
   const details = frame.locator(".KubeObjectDetails");
 
   if (await details.isVisible()) {
@@ -895,6 +895,26 @@ export async function offeredNamespaces(frame: Frame): Promise<string[]> {
   await frame.locator("body").press("Escape");
 
   return texts.map((text) => text.trim());
+}
+
+/**
+ * Opens a page of the extension in the cluster frame, by its id, through the
+ * navigation of the extension API. A child entry of the sidebar renders only
+ * while its root is expanded, so the session does not click it.
+ */
+export async function openExtensionPage(frame: Frame, pageId: string) {
+  await frame.evaluate(
+    (url) => globalThis.FreelensExtensionApi.Renderer?.Navigation.navigate(url),
+    `/extension/${sanitizedExtensionId}/${pageId}`,
+  );
+}
+
+/**
+ * Clears the namespace filter of the cluster, so that the lists show every
+ * namespace the user may read. The profile keeps the filter between runs.
+ */
+export async function clearNamespaceFilter(frame: Frame) {
+  await frame.evaluate(() => globalThis.FreelensExtensionApi.Renderer?.K8sApi.namespaceStore.clearSelected());
 }
 
 /**

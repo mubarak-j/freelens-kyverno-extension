@@ -30,6 +30,7 @@ Status values: `Planned`, `Draft` (the spec is written, not approved), `Approved
 | The Policy section on the details of Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and CronJob | SPEC-NNNN                                           | Planned |
 | The blocked requests view                                                                                 | SPEC-NNNN                                           | Planned |
 | The overview: compliance rates, most failures and recent blocked requests                                 | SPEC-NNNN                                           | Planned |
+| The first prerelease `0.1.0-1` on `next`, and trusted publishing                                          | [SPEC-0004](../specs/SPEC-0004-first-prerelease.md) | Draft   |
 | The pass before the milestone review, with its report                                                     | SPEC-NNNN                                           | Planned |
 
 The spec of the test environment comes first, because the sessions of every view run on its definitions tier. The spec of the classic policy lists comes next. Probe P6 settled spike S1 of SPEC-0001 for the host, and that spec takes up the rest for the extension (SPEC-0001, S1, "Result of P6"). The spec of the overview carries spikes S2 and S3.
@@ -61,7 +62,7 @@ The first write spec sets the ground rules of every action of the milestone. Not
 
 ## Before the first release
 
-- Plan the first publish to npm under the scope `@mubarak-j`. Find out whether trusted publishing can create a package that does not exist yet. npm restricts tokens that bypass two-factor authentication from January 2027.
+- The first publish to npm under the scope `@mubarak-j` is the prerelease of [SPEC-0004](../specs/SPEC-0004-first-prerelease.md). npm documents trusted publishing only for a package that exists. In January 2027, npm removes direct publishing with a granular token.
 
 ## Out of scope
 
@@ -77,6 +78,7 @@ One line for each decision taken after the approval of this roadmap:
 - 2026-12-14: the first release supports Kyverno 1.19 and 1.20, not 1.18. A reconnaissance of 1.18 moves to M2. Decided by the maintainer before the approval of this roadmap.
 - 2026-12-15: every test runs on the local kind clusters. A read-only check on a real cluster is the last step of the roadmap. Decided by the maintainer.
 - 2026-12-22: the extension requires Freelens 2.2.0, not 2.1.0. With 2.2.0, an extension reads the HTTP status of a failed request through a public API (freelensapp/freelens#3372). Decided by the maintainer.
+- 2026-12-22: a prerelease `0.1.0-1` on the npm tag `next` comes before `0.1.0`, so that the package exists before January 2027. `0.1.0` stays the release of M1. Decided by the maintainer.
 
 ## Release criteria for v1.0.0
 

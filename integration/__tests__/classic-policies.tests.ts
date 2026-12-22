@@ -159,6 +159,28 @@ describe.skipIf(kindClusterName !== "kyverno-definitions" || !(await appReady({ 
       expect(word && mark && word.x - (mark.x + mark.width)).toBeGreaterThan(0);
     });
 
+    it("shows every header title whole", async () => {
+      for (const [pageId, name] of [
+        ["clusterpolicies", "classic-ready"],
+        ["policies", "classic-team-a"],
+      ] as const) {
+        const frame = await openAsAdmin(pageId);
+
+        await row(frame, name).waitFor(viewTimeout);
+
+        // A title that does not fit is cut, and its cell scrolls by the part that is hidden.
+        const cut = await frame
+          .locator(".TableHead .TableCell")
+          .evaluateAll((cells) =>
+            cells
+              .filter((cell) => cell.textContent?.trim() && cell.scrollWidth > cell.clientWidth)
+              .map((cell) => cell.textContent?.trim()),
+          );
+
+        expect(cut, pageId).toEqual([]);
+      }
+    });
+
     it("shows the rules table, and the generated rules only where the status has them", async () => {
       const frame = await openAsAdmin("clusterpolicies");
       const details = frame.locator(".KubeObjectDetails");

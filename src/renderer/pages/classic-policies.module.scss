@@ -45,6 +45,8 @@
 
     &.flag {
       flex-grow: 0.6;
+      // Header and rows share the class, so the floor keeps them aligned while it keeps "Background" whole.
+      min-width: 7em;
     }
 
     &.rules {

@@ -26,6 +26,8 @@
   min-height: 0;
 
   // A cell is one line: a long value is cut, and its tooltip carries it whole.
+  // The floors in `em` keep each short header title whole in a window of 1280 pixels. Header and rows share the
+  // classes, so the columns stay aligned.
   :global(.TableCell) {
     overflow: hidden;
     white-space: nowrap;
@@ -37,6 +39,7 @@
 
     &.namespace {
       flex-grow: 0.8;
+      min-width: 7.5em;
     }
 
     &.action {
@@ -45,10 +48,12 @@
 
     &.flag {
       flex-grow: 0.6;
+      min-width: 7em;
     }
 
     &.rules {
       flex-grow: 0.4;
+      min-width: 4.5em;
     }
 
     &.state {
@@ -61,6 +66,7 @@
 
     &.age {
       flex-grow: 0.4;
+      min-width: 4.5em;
     }
   }
 }

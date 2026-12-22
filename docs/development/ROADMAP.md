@@ -4,7 +4,7 @@ Goal for v1.0.0: in Freelens, a user sees the Kyverno policies and the complianc
 
 This file is the single source of truth for scope and progress. Update it in every pull request that starts, completes or re-scopes a feature. Nothing moves into or out of the agreed scope without a decision of the maintainer, recorded under "Changes of scope".
 
-The extension is built for Freelens `2.1.0`. It follows Kyverno `1.20.0` and `1.19.2`, reviewed in [SPEC-0001](../specs/SPEC-0001-reconnaissance.md).
+The extension is built for Freelens `2.2.0`. It follows Kyverno `1.20.0` and `1.19.2`, reviewed in [SPEC-0001](../specs/SPEC-0001-reconnaissance.md).
 
 ## Releases
 
@@ -75,6 +75,7 @@ The first write spec sets the ground rules of every action of the milestone. Not
 One line for each decision taken after the approval of this roadmap:
 
 - 2026-12-14: the first release supports Kyverno 1.19 and 1.20, not 1.18. A reconnaissance of 1.18 moves to M2. Decided by the maintainer before the approval of this roadmap.
+- 2026-12-22: the extension requires Freelens 2.2.0, not 2.1.0. With 2.2.0, an extension reads the HTTP status of a failed request through a public API (freelensapp/freelens#3372). Decided by the maintainer.
 
 ## Release criteria for v1.0.0
 

@@ -40,4 +40,4 @@ These limits hold for every view (SPEC-0001, A3):
 
 ## Versions
 
-The extension is built for Freelens `2.1.0`. It supports Kyverno `1.19` and `1.20`, reviewed at `v1.19.2` and `v1.20.0` (SPEC-0001, "Versions").
+The extension is built for Freelens `2.2.0`. It supports Kyverno `1.19` and `1.20`, reviewed at `v1.19.2` and `v1.20.0` (SPEC-0001, "Versions").

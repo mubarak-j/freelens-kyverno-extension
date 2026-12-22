@@ -15,7 +15,7 @@ The extension is in early development. It has no features yet.
 
 ## Requirements
 
-- Freelens >= 2.1.0
+- Freelens >= 2.2.0
 - Kyverno 1.19 or 1.20 on the cluster
 
 ## Install

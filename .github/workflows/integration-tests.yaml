@@ -50,7 +50,7 @@ jobs:
             tiers='"kyverno-definitions","kyverno"'
           fi
           # The Freelens releases the extension supports, by their tags.
-          echo "matrix={\"freelens_version\":[\"v2.1.0\"],\"tier\":[${tiers}]}" >> "${GITHUB_OUTPUT}"
+          echo "matrix={\"freelens_version\":[\"v2.2.0\"],\"tier\":[${tiers}]}" >> "${GITHUB_OUTPUT}"
 
   test-integration:
     name: "integration tests with Freelens ${{ matrix.freelens_version }} on ${{ matrix.tier }}"

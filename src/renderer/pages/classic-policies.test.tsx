@@ -11,9 +11,11 @@ import { ClusterPoliciesPage, NOTICE, PoliciesPage } from "./classic-policies";
 const status = (code: number, message = "denied") => ({ kind: "Status", code, message });
 
 function serve(model: typeof ClusterPolicy | typeof Policy, items: unknown[], namespaces: string[] = []) {
-  const store = { items, context: { contextNamespaces: namespaces, isLoadingAll: () => namespaces.length === 0 } };
+  // The store of the host has no `context`: the page reads it from a store of the extension API.
+  const context = { contextNamespaces: namespaces, isLoadingAll: () => namespaces.length === 0 };
 
-  vi.spyOn(model, "getStore").mockReturnValue(store as never);
+  vi.spyOn(model, "getStore").mockReturnValue({ items } as never);
+  vi.spyOn(Renderer.K8sApi.KubeObjectStore.prototype, "context", "get").mockReturnValue(context as never);
 }
 
 // Answers the probe: `answer` gets the namespace of each request, `undefined` at the cluster scope.

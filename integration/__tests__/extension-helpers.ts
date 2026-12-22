@@ -30,8 +30,24 @@ const cdpUrl = process.env.FREELENS_CDP_URL || "http://127.0.0.1:9223";
 // errors are checked.
 const mainLogFile = process.env.FREELENS_MAIN_LOG;
 
-// The kind cluster the sessions run against.
-export const kindClusterName = process.env.TEST_KIND_CLUSTER_NAME || "kind";
+// The kind cluster the sessions run against: the definitions tier, or
+// `kyverno`, the tier of the real project (SPEC-0003).
+export const kindClusterName = process.env.TEST_KIND_CLUSTER_NAME || "kyverno-definitions";
+
+// The kubeconfig that scripts/e2e wrote for that cluster. Every kubectl call
+// names it with the context, so a run never reads the developer's kubeconfig.
+const kubeconfigFile =
+  process.env.TEST_KUBECONFIG ||
+  path.join(extensionDir, ".e2e", kindClusterName === "kyverno" ? "kubeconfig" : `${kindClusterName}.kubeconfig`);
+
+// The catalog name of the cluster as the restricted user of
+// integration/environment, from the kubeconfig that scripts/e2e wrote for it.
+const restrictedClusterName = `kind-${kindClusterName}-restricted`;
+
+// The namespaces the restricted user can read.
+export const restrictedNamespaces = ["team-a", "team-b"];
+
+const forbiddenPattern = /^Failed to load resource: the server responded with a status of 403\b/;
 
 // The namespace of the test objects, created by the fixtures.
 const testNamespace = "integration-tests";
@@ -89,6 +105,12 @@ export interface AppSession {
   errors(): string[];
   /** The paths of the requests that the dev file route failed so far, in order, one entry per failure. */
   devFileRouteFailures(): string[];
+  /**
+   * Leaves out the 403 answers that Chromium logs for the requests of a
+   * cluster frame, by their status and the host of that frame. A restricted
+   * user meets them by design.
+   */
+  allowForbiddenIn(clusterId: string): void;
   /** Stops collecting errors; returns every error logged until then. */
   stopCollecting(): Promise<string[]>;
   /** Stops collecting errors, unless stopped already, and closes the connection; returns every error collected. */
@@ -115,7 +137,9 @@ export async function appReady({ cluster }: { cluster: boolean }): Promise<boole
   }
 
   if (!reason && cluster) {
-    if (spawnSync("kubectl", ["--context", `kind-${kindClusterName}`, "get", "--raw", "/readyz"]).status !== 0) {
+    const argv = ["--kubeconfig", kubeconfigFile, "--context", `kind-${kindClusterName}`, "get", "--raw", "/readyz"];
+
+    if (spawnSync("kubectl", argv).status !== 0) {
       reason = `the kind cluster ${kindClusterName} is not reachable`;
     }
   }
@@ -189,6 +213,9 @@ function collectErrors(window: Page) {
   const badGatewayErrors: { path: string; text: string }[] = [];
   // The paths of the requests that the dev file route failed.
   const devFileRouteFailures: string[] = [];
+  // The 403s, kept apart until the session says which cluster frames expect them.
+  const forbiddenErrors: { host: string; text: string }[] = [];
+  const forbiddenHosts = new Set<string>();
   let mainLogOffset = mainLogFile && fs.existsSync(mainLogFile) ? fs.statSync(mainLogFile).size : 0;
 
   // Chromium logs every response that is not a success as "Failed to load
@@ -203,6 +230,12 @@ function collectErrors(window: Page) {
       const worker = msg.worker();
       const location = `${url ? ` (${url}:${lineNumber}:${columnNumber})` : ""}${worker ? ` (worker ${worker.url()})` : ""}`;
       const text = msg.text().replaceAll(ansiEscapePattern, "");
+
+      if (url && URL.canParse(url) && forbiddenPattern.test(text)) {
+        forbiddenErrors.push({ host: new URL(url).hostname, text: `[renderer] ${text}${location}` });
+
+        return;
+      }
 
       if (url && badGatewayPattern.test(text)) {
         badGatewayErrors.push({ path: urlPath(url), text: `[renderer] ${text}${location}` });
@@ -305,7 +338,19 @@ function collectErrors(window: Page) {
         .filter(({ path }) => !failedPaths.has(path))
         .map(({ text }) => text);
 
-      return [...errorLogs, ...unexplainedBadGateways, ...(failedPaths.size ? [] : workerLoadErrors)];
+      const unexpectedForbidden = forbiddenErrors
+        .filter(({ host }) => !forbiddenHosts.has(host))
+        .map(({ text }) => text);
+
+      return [
+        ...errorLogs,
+        ...unexplainedBadGateways,
+        ...unexpectedForbidden,
+        ...(failedPaths.size ? [] : workerLoadErrors),
+      ];
+    },
+    allowForbiddenIn: (clusterId: string) => {
+      forbiddenHosts.add(`${clusterId}.renderer.freelens.app`);
     },
     devFileRouteFailures: () => {
       readMainLog();
@@ -354,6 +399,7 @@ export async function connectApp(): Promise<AppSession> {
       window,
       errors: collector.errors,
       devFileRouteFailures: collector.devFileRouteFailures,
+      allowForbiddenIn: collector.allowForbiddenIn,
       stopCollecting,
       close: async () => {
         const errors = await stopCollecting();
@@ -501,16 +547,17 @@ export async function installExtension({ window }: AppSession, { reinstall = fal
 }
 
 /**
- * The catalog id of the kind cluster, looked up by its name.
+ * The catalog id of the kind cluster, looked up by its name: as the admin, or
+ * as the restricted user.
  */
-async function kindClusterId(window: Page): Promise<string> {
+export async function kindClusterId(window: Page, { restricted = false } = {}): Promise<string> {
   const id = await window.waitForFunction(
     (name) =>
       globalThis.FreelensExtensionApi.Renderer?.Catalog.catalogEntities
         .getItemsForApiKind("entity.k8slens.dev/v1alpha1", "KubernetesCluster")
         .find((entity) => entity.getName() === name)
         ?.getId(),
-    `kind-${kindClusterName}`,
+    restricted ? restrictedClusterName : `kind-${kindClusterName}`,
     viewTimeout,
   );
 
@@ -535,14 +582,14 @@ async function kindClusterPhase(window: Page, id: string): Promise<string | unde
  * disconnected cluster. Only the kind cluster is touched; the app may have
  * others.
  */
-export async function disconnectKindCluster({ window }: AppSession) {
-  const id = await kindClusterId(window);
+export async function disconnectKindCluster({ window }: AppSession, { restricted = false } = {}) {
+  const id = await kindClusterId(window, { restricted });
 
   if ((await kindClusterPhase(window, id)) === "disconnected") {
     return;
   }
 
-  console.log(`disconnect kind-${kindClusterName}`);
+  console.log(`disconnect ${id}`);
   await navigate(window, "/catalog");
   await window.evaluate(async (id) => {
     const entity = globalThis.FreelensExtensionApi.Renderer?.Catalog.catalogEntities.getById(id);
@@ -571,9 +618,12 @@ export async function disconnectKindCluster({ window }: AppSession) {
  * load (see `devFileRouteFailurePattern`), and the frame is loaded once more.
  * A frame that does not render for any other reason fails on the timeout.
  */
-export async function openKindCluster(session: AppSession): Promise<Frame> {
+export async function openKindCluster(
+  session: AppSession,
+  { restricted = false, selectNamespace = true } = {},
+): Promise<Frame> {
   const { window } = session;
-  const id = await kindClusterId(window);
+  const id = await kindClusterId(window, { restricted });
   const failuresBefore = session.devFileRouteFailures().length;
 
   await navigate(window, `/cluster/${id}`);
@@ -582,7 +632,7 @@ export async function openKindCluster(session: AppSession): Promise<Frame> {
   const frame = await element.contentFrame();
 
   if (!frame) {
-    throw new Error(`No iframe for kind-${kindClusterName}`);
+    throw new Error(`No iframe for the cluster ${id}`);
   }
 
   const sidebarSelector = "[data-testid=cluster-sidebar]";
@@ -596,12 +646,14 @@ export async function openKindCluster(session: AppSession): Promise<Frame> {
       throw error;
     }
 
-    console.log(`reload the frame of kind-${kindClusterName}: the dev file route failed ${failures.join(", ")}`);
+    console.log(`reload the frame of ${id}: the dev file route failed ${failures.join(", ")}`);
     await frame.goto(frame.url(), viewTimeout);
     await frame.waitForSelector(sidebarSelector, viewTimeout);
   }
 
-  await selectTestNamespace(frame);
+  if (selectNamespace) {
+    await selectTestNamespace(frame);
+  }
 
   return frame;
 }
@@ -648,7 +700,7 @@ async function selectTestNamespace(frame: Frame) {
  * with its stderr when it exits non-zero.
  */
 export function kubectl(...args: string[]): string {
-  const argv = ["--context", `kind-${kindClusterName}`, ...args];
+  const argv = ["--kubeconfig", kubeconfigFile, "--context", `kind-${kindClusterName}`, ...args];
   const command = `kubectl ${argv.join(" ")}`;
 
   console.log(command);
@@ -755,4 +807,121 @@ export async function openRowMenu(frame: Frame, row: Locator): Promise<Locator> 
  */
 export async function waitForMenuItem(menu: Locator, title: string) {
   await menu.locator(".MenuItem .title").getByText(title, { exact: true }).waitFor(viewTimeout);
+}
+
+/**
+ * Sets the accessible namespaces of the restricted cluster in its settings, the
+ * "Namespace" tab, before the session opens it (SPEC-0003, T5). A kubeconfig
+ * sync never sets them. The setting is kept in the profile of Freelens dev.
+ */
+export async function setRestrictedNamespaces({ window }: AppSession) {
+  const id = await kindClusterId(window, { restricted: true });
+
+  await navigate(window, `/entity/${id}/settings`);
+  await window.getByTestId("namespace-tab").click(viewTimeout);
+
+  const items = window.locator(".EditableList .el-value");
+
+  await window.getByText("Accessible Namespaces", { exact: true }).waitFor(viewTimeout);
+
+  const present = await items.allTextContents();
+  const missing = restrictedNamespaces.filter((namespace) => !present.includes(namespace));
+
+  if (missing.length > 0) {
+    console.log(`set the accessible namespaces of ${id}: ${missing.join(", ")}`);
+
+    const input = window.getByPlaceholder("Add new namespaces (comma-separated)...");
+
+    await input.fill(missing.join(","));
+    await input.press("Enter");
+  }
+
+  for (const namespace of restrictedNamespaces) {
+    await items.getByText(namespace, { exact: true }).waitFor(viewTimeout);
+  }
+}
+
+/**
+ * The names of the namespaces that the namespace filter of a list page of the
+ * host offers, on the ConfigMaps page, which loads no metrics.
+ */
+export async function offeredNamespaces(frame: Frame): Promise<string[]> {
+  await frame.evaluate(() => globalThis.FreelensExtensionApi.Renderer?.Navigation.navigate("/configmaps"));
+
+  const filter = frame.getByTestId("namespace-select-filter");
+
+  await filter.waitFor(viewTimeout);
+  await filter.click();
+
+  // An option of a namespace is an icon, whose text is its ligature, and the
+  // name in a span of its own. "All Namespaces" has no such span.
+  const names = frame.locator(".NamespaceSelectFilterMenu [role=option] .flex > span");
+
+  await names.first().waitFor(viewTimeout);
+
+  const texts = await names.allTextContents();
+
+  await frame.locator("body").press("Escape");
+
+  return texts.map((text) => text.trim());
+}
+
+/**
+ * Applies a fixture of `integration/fixtures/`, then writes its status through
+ * the `status` subresource, because no controller writes it (SPEC-0003,
+ * "Fixtures"). The status is the file of the same name with `.status.yaml`, if
+ * there is one. Returns the `resourceVersion` of the session's last write.
+ */
+export function applyFixture(file: string): string {
+  const object = path.join(extensionDir, "integration", "fixtures", file);
+  const status = object.replace(/\.yaml$/, ".status.yaml");
+
+  let version = kubectl("apply", "-f", object, "-o", "jsonpath={.metadata.resourceVersion}");
+
+  if (fs.existsSync(status)) {
+    version = kubectl(
+      "patch",
+      "-f",
+      object,
+      "--subresource=status",
+      "--type=merge",
+      "--patch-file",
+      status,
+      "-o",
+      "jsonpath={.metadata.resourceVersion}",
+    );
+  }
+
+  return version.trim();
+}
+
+/**
+ * Deletes a fixture of `integration/fixtures/`, and waits until it is gone.
+ */
+export function removeFixture(file: string) {
+  kubectl("delete", "-f", path.join(extensionDir, "integration", "fixtures", file), "--ignore-not-found", "--wait");
+}
+
+/**
+ * The objects of a resource in every namespace, each by its namespace and name,
+ * with its `resourceVersion`.
+ */
+export function recordObjects(resource: string): Map<string, string> {
+  const template = '{range .items[*]}{.metadata.namespace}/{.metadata.name}={.metadata.resourceVersion}{"\\n"}{end}';
+  const lines = kubectl("get", resource, "-A", "-o", `jsonpath=${template}`).split("\n").filter(Boolean);
+
+  return new Map(lines.map((line) => line.split("=", 2) as [string, string]));
+}
+
+/**
+ * The differences between two records of `recordObjects`, leaving out the
+ * versions that the session's own writes produced.
+ */
+export function changedObjects(before: Map<string, string>, after: Map<string, string>, ownVersions: string[] = []) {
+  const own = new Set(ownVersions);
+  const keys = new Set([...before.keys(), ...after.keys()]);
+
+  return [...keys]
+    .filter((key) => before.get(key) !== after.get(key) && !own.has(after.get(key) ?? ""))
+    .map((key) => `${key}: ${before.get(key) ?? "absent"} -> ${after.get(key) ?? "absent"}`);
 }

@@ -98,4 +98,7 @@ else
 fi
 
 kube -n kyverno rollout status deployment --timeout=300s >/dev/null
+restricted_user
+check_restricted_user
 log "Ready: kubeconfig ${KUBECONFIG_FILE}, context ${CONTEXT}"
+log "Restricted: kubeconfig ${RESTRICTED_KUBECONFIG_FILE}, context ${RESTRICTED_CONTEXT}"

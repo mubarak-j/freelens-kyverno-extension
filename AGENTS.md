@@ -140,7 +140,8 @@ Rules that hold on top of the process:
 - The extension never shows the contents of Secrets that a policy or a report refers to.
 - The extension never reads the metrics or other endpoints of Kyverno, and never a service proxy.
 - The extension never decides from a `SelfSubjectRulesReview` that a user can read a cluster-scoped kind. The review overstates that access (SPEC-0001, P5.6). A view acts on the answer of the list itself.
-- The test cluster is the kind cluster `kyverno` that `pnpm e2e:cluster:up` creates, with its own kubeconfig in `.e2e/kubeconfig`. Every command that reaches it names that kubeconfig and the context `kind-kyverno`. Never rely on the current context.
+- The test clusters are the kind clusters that the scripts of `scripts/e2e/` create (SPEC-0003). `kyverno-definitions`, from `pnpm e2e:cluster:up:definitions`, holds the Kyverno CRDs and no controller. Its kubeconfig is `.e2e/kyverno-definitions.kubeconfig`. `kyverno`, from `pnpm e2e:cluster:up`, runs Kyverno. Its kubeconfig is `.e2e/kubeconfig`. Every command that reaches a test cluster names its kubeconfig and the context `kind-<cluster>`. Never rely on the current context.
+- The restricted user of `integration/environment/` has a kubeconfig of its own, `.e2e/<cluster>-restricted.kubeconfig`, with a token that lasts 24 hours. Never print, upload or commit it.
 
 ## Text rules
 
@@ -172,16 +173,18 @@ pnpm knip:check           # Unused files, unused and unlisted dependencies (knip
 
 # Tests
 pnpm test:unit            # vitest
-pnpm test:integration     # vitest, against Freelens dev with a kind cluster
+pnpm test:integration     # vitest, against Freelens dev with a test cluster
 
 # Build
 pnpm build                # Both Vite runs, without the type check
 pnpm dev                  # Both Vite runs in watch mode, for a directory install
 
 # Test environment
-pnpm e2e:cluster:up        # kind cluster "kyverno": Kyverno 1.19.2, examples/environment, upgrade to 1.20.0
+pnpm e2e:cluster:up:definitions  # kind cluster "kyverno-definitions": the Kyverno CRDs, no controller, the restricted user
+pnpm e2e:cluster:up        # kind cluster "kyverno": Kyverno 1.19.2, examples/environment, upgrade to 1.20.0, the restricted user
 pnpm e2e:cluster:up --no-upgrade  # The same, staying on Kyverno 1.19.2
-pnpm e2e:cluster:down      # Delete that cluster, and nothing else
+pnpm e2e:cluster:down      # Delete the cluster "kyverno", and nothing else
+pnpm e2e:cluster:down --definitions  # Delete the cluster "kyverno-definitions", and nothing else
 
 # Pack for testing
 pnpm pack:dev             # Bump prerelease version, build, and create .tgz for install in Freelens app
@@ -203,12 +206,14 @@ src/
 test/freelens-extensions.ts      # Runtime stub of @freelensapp/extensions for Vitest
 environment-tests/               # Probes for the per-environment programs
 build/                           # Vite plugins: host modules, standard decorators, CSS module declarations
-integration/__tests__/           # The install test, run against Freelens dev over CDP, and the shared module of the sessions
-integration/fixtures/            # Test objects of the integration tests, none yet
+integration/__tests__/           # The sessions, run against Freelens dev over CDP, and their shared module
+integration/environment/         # The namespaces and the restricted user of both test clusters
+integration/fixtures/            # The objects that the sessions place, with their status apart
 examples/environment/            # Synthetic objects of the test environment, applied with kubectl apply -k
 scripts/e2e/                     # Scripts of the test environment, and the pins in versions.yaml
 docs/development/ROADMAP.md      # Scope and progress
 docs/development/ARCHITECTURE.md # How the extension reaches the cluster, what runs where, the decisions the specs share
+docs/development/TESTING.md      # The test layers, the two test clusters, the fixtures
 docs/specs/                      # One spec per feature, SPEC-0001 the reconnaissance
 ```
 
@@ -889,14 +894,23 @@ the CDP endpoint answers, and runs `pnpm test:integration` here. The job
 them did not succeed; the branch rules require it rather than the jobs of the
 matrix, whose names change with the matrix. A profile of
 Freelens dev syncs no kubeconfig by default, so the workflow seeds the fresh
-one with a single sync entry, a file with the kind cluster alone, and the
-catalog lists that cluster and nothing else. Every test
+one with two sync entries, the kubeconfigs of the admin and of the restricted
+user of the test cluster, and the catalog lists these two and nothing else.
+The matrix has a second axis, the tier of the test environment: a job `scope`
+chooses the definitions tier always, and the tier of the real project on
+`main`, every night, on dispatch, and on a pull request that touches the
+paths it names (SPEC-0003, "CI"). The job of the real project is not
+required: it runs with `continue-on-error`. Every test
 file is a session of its own on the one app, and fails on any error logged by
 either process:
 
 - `extensions.tests.ts` uninstalls whatever installation of the extension the
   app has, installs this checkout in place from the
   Extensions page. It needs no cluster.
+- `environment.tests.ts` opens the test cluster as the admin and as the
+  restricted user, and checks that the namespace filter of the restricted
+  user offers its two namespaces only. On the definitions tier, it writes the
+  status of a fixture and checks the records of the objects.
 - The sessions of the extension's views come with the specs of its features.
 
 The tests are deterministic, so nothing retries them: the config sets no
@@ -969,8 +983,10 @@ for them.
 
 Three variables configure the sessions. `FREELENS_CDP_URL` is the CDP
 endpoint (`http://127.0.0.1:9223` by default), `FREELENS_MAIN_LOG` the main
-log, and `TEST_KIND_CLUSTER_NAME` names the kind cluster (`kind` by default,
-`freelens` in the workflow); every kubectl call names its context,
+log, and `TEST_KIND_CLUSTER_NAME` names the test cluster
+(`kyverno-definitions` by default, or `kyverno`). A fourth, `TEST_KUBECONFIG`,
+overrides the kubeconfig, which is the one in `.e2e/` that the scripts wrote
+for that cluster. Every kubectl call names that kubeconfig and the context
 `kind-<name>`, so a run never acts on the current context. The checkout to
 install, and the manifests, are found from the location of the helpers. Outside
 CI a session skips with a warning when Freelens dev does not answer or the
@@ -980,11 +996,13 @@ mistake in the workflow does not turn into a silent skip.
 Run locally, the tests act on the profile of Freelens dev, `FreelensDev`,
 which is apart from that of an installed Freelens: they navigate its window,
 leave this checkout installed in place, uninstalling another installation of
-the extension, and leave the kind cluster disconnected, with the namespace
-filter set to `integration-tests`. They touch no other cluster of the
-catalog. The profile lists the kind cluster only once its kubeconfig is in
-"Kubeconfig Syncs" (see "Checking the Extension in Freelens Dev"); without
-it the cluster sessions fail on the timeout of finding the cluster.
+the extension, and leave the test clusters disconnected. They set the
+accessible namespaces of the restricted cluster to `team-a` and `team-b` in
+its settings. They touch no other cluster of the catalog. The profile lists a
+test cluster only once its kubeconfig is in "Kubeconfig Syncs" (see "Checking
+the Extension in Freelens Dev"): `.e2e/<cluster>.kubeconfig` (`.e2e/kubeconfig`
+for `kyverno`) and `.e2e/<cluster>-restricted.kubeconfig`. Without them the
+cluster sessions fail on the timeout of finding the cluster.
 
 ### Test Reports
 
@@ -1049,8 +1067,8 @@ keeps running.
 A profile of Freelens dev syncs no kubeconfig until one is added in
 "Kubeconfig Syncs" of the Kubernetes preferences, so its catalog lists none of
 the developer's clusters; `KUBECONFIG` does not change that. For the checks,
-add a kubeconfig with the test cluster alone, such as the output of
-`kubectl config view --minify --flatten --context kind-kind`. A fresh profile,
+add the kubeconfigs that the scripts of `scripts/e2e/` wrote in `.e2e/`, each
+with the test cluster alone. A fresh profile,
 in a `FREELENS_INTEGRATION_TESTING_DIR` under the system's temporary
 directory, can start with it already in place: the integration tests seed
 `FreelensDev/lens-user-store.json` there with

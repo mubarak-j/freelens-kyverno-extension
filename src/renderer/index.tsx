@@ -4,26 +4,5 @@
  */
 
 import { Renderer } from "@freelensapp/extensions";
-import {
-  withDetailsErrorBoundary,
-  withMenuItemErrorBoundary,
-  withPageErrorBoundary,
-} from "./components/error-boundary";
 
-// Every page, panel and menu item renders inside an error boundary, so that an error it throws stays in its place: the
-// host's nearest boundary would replace the whole root window or the whole cluster view (the table in "Renderer
-// Components" of AGENTS.md). Each registration field is mapped through its wrapper, so an entry added to it is wrapped
-// too.
-export default class KyvernoRenderer extends Renderer.LensExtension {
-  kubeObjectDetailItems: Renderer.LensExtension["kubeObjectDetailItems"] = [].map((registration) =>
-    withDetailsErrorBoundary(this, registration),
-  );
-
-  clusterPages: Renderer.LensExtension["clusterPages"] = [].map((registration) =>
-    withPageErrorBoundary(this, registration),
-  );
-
-  kubeObjectMenuItems: Renderer.LensExtension["kubeObjectMenuItems"] = [].map((registration) =>
-    withMenuItemErrorBoundary(this, registration),
-  );
-}
+export default class KyvernoRenderer extends Renderer.LensExtension {}

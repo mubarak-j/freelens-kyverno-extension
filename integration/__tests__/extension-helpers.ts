@@ -788,8 +788,8 @@ export async function openListPage(frame: Frame): Promise<Locator> {
 
 /**
  * Opens the details of the row's object and returns the value of the details
- * panel's `Api Version` item, after checking that the extension's error
- * boundary rendered no error page in the drawer.
+ * panel's `Api Version` item, after checking that the host's error boundary
+ * rendered no error view in the drawer in place of a panel of the extension.
  */
 export async function openDetails(frame: Frame, row: Locator): Promise<string | null> {
   await row.getByText(testObjectName, { exact: true }).click();
@@ -802,11 +802,11 @@ export async function openDetails(frame: Frame, row: Locator): Promise<string | 
 
   await apiVersion.waitFor(viewTimeout);
 
-  // The class of `ErrorPage`, as CSS modules name it in the bundle.
-  const errorPages = await details.locator('[class*="_errorPage_"]').count();
+  // The error view of the host's boundary, which replaces a panel that threw.
+  const errorViews = await details.locator(".ErrorBoundary").count();
 
-  if (errorPages > 0) {
-    throw new Error(`The details drawer shows ${errorPages} error page(s) of the extension`);
+  if (errorViews > 0) {
+    throw new Error(`The details drawer shows ${errorViews} error view(s) in place of a panel`);
   }
 
   return apiVersion.textContent();

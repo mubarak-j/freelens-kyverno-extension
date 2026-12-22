@@ -20,6 +20,8 @@ If the API server denies a list, the list layout of the host shows an empty list
 
 The extension finds Kyverno 1.20 from the cluster itself. If any readable classic policy has the condition `Ready=False` with the reason `Unsupported`, the views treat the cluster as Kyverno 1.20 or later. The extension reads no version from a Deployment or an image tag. If no classic policy is readable, the version stays unknown. The classic pages then show the notice of H1, which is true at every release (SPEC-0001, A7).
 
+SPEC-0002 narrows A7. Each page reads the flag from the objects of its own kind, and a details panel from the loaded objects of its kind and the object itself. If `kyverno-init` did not patch some objects of one kind, their state can differ between the two pages (R2.25). The notice of H1 shows on both pages in every case.
+
 ## What the extension never does
 
 These limits hold for every view (SPEC-0001, A3):

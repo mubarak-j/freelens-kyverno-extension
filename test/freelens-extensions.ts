@@ -9,6 +9,7 @@
 // Only the surface the tests exercise is stubbed here, and only at runtime: the
 // tests are type-checked against the real declaration of the package. Extend it
 // as your tests need more of the host API.
+import { createElement, type ReactNode } from "react";
 import { vi } from "vitest";
 
 class LensExtensionKubeObject {
@@ -20,6 +21,14 @@ class LensExtensionKubeObject {
 
   constructor(data: Record<string, unknown> = {}) {
     Object.assign(this, data);
+  }
+
+  getName(): string {
+    return (this.metadata as { name: string }).name;
+  }
+
+  getNs(): string | undefined {
+    return (this.metadata as { namespace?: string }).namespace;
   }
 
   // The host returns the store it registered for one of the class's
@@ -37,11 +46,78 @@ class ExtensionStore<M extends object> {
   constructor(_params: { configName: string; defaults: M }) {}
 }
 
+// The host reads the numeric `code` of what a request rejects with, also from the `cause` of an `Error`.
+function getStatusCode(error: unknown): number | undefined {
+  if (typeof error !== "object" || error === null) return undefined;
+  if ("code" in error && typeof error.code === "number") return error.code;
+
+  return "cause" in error ? getStatusCode(error.cause) : undefined;
+}
+
+// A test answers the probe of a page by spying on `list` of the prototype.
+class KubeApi {
+  constructor(_options: unknown) {}
+
+  list(): Promise<unknown[] | null> {
+    return Promise.resolve([]);
+  }
+}
+
+type Props = { children?: ReactNode; [key: string]: unknown };
+
+// The host components that the views render, as plain markup: a test reads their text, never their styles.
+const text =
+  (testId: string) =>
+  ({ children }: Props) =>
+    createElement("div", { "data-testid": testId }, children);
+
+// The list layout renders the header titles and the cells of each item, or a spinner until it is ready.
+function KubeObjectListLayout(props: {
+  isReady?: boolean;
+  store: { items: unknown[] };
+  renderTableHeader: ({ title: string } | undefined)[];
+  renderTableContents: (item: unknown) => ReactNode[];
+}) {
+  if (props.isReady === false) {
+    return createElement("div", { "data-testid": "spinner" });
+  }
+
+  return createElement(
+    "div",
+    { "data-testid": "list" },
+    createElement("div", null, ...props.renderTableHeader.flatMap((header) => header?.title ?? [])),
+    ...props.store.items.map((item, index) =>
+      createElement(
+        "div",
+        { key: index, "data-testid": "row" },
+        ...props.renderTableContents(item).map((cell, column) => createElement("span", { key: column }, cell)),
+      ),
+    ),
+  );
+}
+
 export const Renderer = {
   K8sApi: {
     LensExtensionKubeObject,
-    KubeApi: class KubeApi {},
+    KubeApi,
     KubeObjectStore: class KubeObjectStore {},
+    getStatusCode,
+  },
+  Component: {
+    Badge: ({ label }: { label?: ReactNode }) => createElement("span", null, label),
+    DrawerItem: ({ name, hidden, children }: Props & { name?: ReactNode; hidden?: boolean }) =>
+      hidden ? null : createElement("div", null, name, ": ", children),
+    DrawerTitle: text("drawer-title"),
+    Icon: () => null,
+    KubeObjectAge: () => "age",
+    KubeObjectListLayout,
+    LinkToNamespace: ({ namespace }: { namespace?: string }) => namespace,
+    Spinner: () => createElement("div", { "data-testid": "spinner" }),
+    Table: text("table"),
+    TableCell: text("table-cell"),
+    TableHead: text("table-head"),
+    TableRow: text("table-row"),
+    WithTooltip: ({ children }: Props) => children,
   },
 };
 

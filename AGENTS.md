@@ -1082,9 +1082,8 @@ syncs of the dev profile" in Freelens's `DEVELOPMENT.md`).
    `dist/`.
 2. On the Extensions page, enter the checkout's directory and press
    "Install". Freelens then asks whether to load the extension in place;
-   confirm that too. The table lists the extension as enabled, with
-   "development" in the version column and `Loaded from <directory>` in its
-   title.
+   confirm that too. The card of the extension shows it as enabled, with
+   the directory as its source in the collapsed details.
 3. A rebuild, by `pnpm build` or by `pnpm dev` of the extension, reloads it
    once in the root frame and once in each cluster frame.
 

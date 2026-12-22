@@ -1,11 +1,11 @@
 # SPEC-0004: The first release, trusted publishing and the marketplace entry
 
-- **Status:** Draft
+- **Status:** Approved
 - **Milestone:** `M1` (see [ROADMAP.md](../development/ROADMAP.md))
 - **Reviewed project:** not relevant. The release ships the views of SPEC-0002, and this spec reads no behavior of Kyverno beyond that spec.
 - **Freelens:** `v2.2.0` (commit `29ebe74`)
 - **Dependencies:** [SPEC-0002](SPEC-0002-classic-policies.md), the views that the release ships, and [SPEC-0003](SPEC-0003-test-environment.md), the test environment
-- **Approval:** Pending
+- **Approval:** the maintainer, 2026-12-22, the spec as drafted, with D1 to D3
 
 ## Goal
 

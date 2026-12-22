@@ -176,7 +176,8 @@ function ClassicPoliciesList({
         { title: "State", sortBy: "state", className: styles.state },
         { title: "Message", sortBy: "message", className: styles.messageCell },
         { title: "Age", sortBy: "age", className: styles.age },
-      ]}
+        // The host gives a cell the header entry of the same index, so both lists leave out the same column.
+      ].filter((header) => header !== undefined)}
       renderTableContents={(object: ClassicPolicy) => {
         const message = getMessage(object) ?? "N/A";
 

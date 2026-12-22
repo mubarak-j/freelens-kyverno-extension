@@ -367,9 +367,9 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
 
-      # The tests run the sessions against the app: the install test and the
-      # test environment. The sessions of the extension's views come with the
-      # specs of its features.
+      # The tests run the sessions against the app: the install test, the test
+      # environment and the sessions of SPEC-0002. The sessions of the other
+      # views come with the specs of their features.
       #
       # The tests are deterministic, so a failure is not retried. A failing view
       # costs one view timeout. junit is the input of the report, see "Test

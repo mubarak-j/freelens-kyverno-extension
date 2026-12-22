@@ -54,6 +54,16 @@ function getStatusCode(error: unknown): number | undefined {
   return "cause" in error ? getStatusCode(error.cause) : undefined;
 }
 
+// The host injects the context of the cluster frame. Without a host there is none: a test that needs it spies on
+// the getter of the prototype.
+class KubeObjectStore {
+  constructor(_api: unknown) {}
+
+  get context(): unknown {
+    throw new Error("No cluster frame without a host");
+  }
+}
+
 // A test answers the probe of a page by spying on `list` of the prototype.
 class KubeApi {
   constructor(_options: unknown) {}
@@ -100,7 +110,7 @@ export const Renderer = {
   K8sApi: {
     LensExtensionKubeObject,
     KubeApi,
-    KubeObjectStore: class KubeObjectStore {},
+    KubeObjectStore,
     getStatusCode,
   },
   Component: {

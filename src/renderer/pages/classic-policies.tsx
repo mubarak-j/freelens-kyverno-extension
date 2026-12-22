@@ -11,7 +11,7 @@ import {
   isKyverno120,
 } from "../api/classic-policy";
 import { ClusterPolicy, ClusterPolicyApi } from "../api/clusterpolicy/clusterpolicy-v1";
-import { Policy, PolicyApi } from "../api/policy/policy-v1";
+import { Policy, PolicyApi, PolicyStore } from "../api/policy/policy-v1";
 import { PolicyState } from "../components/policy-state";
 import styles from "./classic-policies.module.scss";
 
@@ -80,16 +80,37 @@ function getStore(model: ClassicPolicyModel): ClassicPolicyStore | undefined {
   }
 }
 
+let clusterContext: PolicyStore["context"] | undefined;
+
+/**
+ * The namespaced-resource context of the cluster frame, which decides what the stores of the host list. Only a store
+ * of the extension API has it: the store that `getStore()` returns is the host's own, without `context`. So the page
+ * creates one such store, never loads it, and reads its `context` alone.
+ */
+function getClusterContext(): PolicyStore["context"] {
+  clusterContext ??= new PolicyStore(createProbeApi(Policy) as PolicyApi).context;
+
+  return clusterContext;
+}
+
 /** The namespaces the host lists, or none when it sends one list for the whole cluster (SPEC-0001, R7.39). */
-function getProbedNamespaces(model: ClassicPolicyModel, store: ClassicPolicyStore | undefined): string[] {
-  if (!model.namespaced || !store) {
+function getProbedNamespaces(model: ClassicPolicyModel): string[] {
+  if (!model.namespaced) {
     return [];
   }
 
-  const { context } = store;
+  const context = getClusterContext();
 
   return context.isLoadingAll(context.contextNamespaces) ? [] : context.contextNamespaces;
 }
+
+/**
+ * The State cell renders on its own: the host renders a row again only when its object changes, and the state of
+ * every policy also depends on the 1.20 flag, which the other policies of the store set.
+ */
+const StateCell = observer(({ object, store }: { object: ClassicPolicy; store: ClassicPolicyStore }) => (
+  <PolicyState state={getState(object, isKyverno120(store.items))} />
+));
 
 function Message({ icon, children }: { icon: string; children: ReactNode }) {
   return (
@@ -166,8 +187,10 @@ function ClassicPoliciesList({
           yesNo(object.spec.background),
           yesNo(object.spec.admission),
           String(object.spec.rules?.length ?? 0),
-          <PolicyState key="state" state={getState(object, kyverno120)} />,
-          <WithTooltip key="message">{message}</WithTooltip>,
+          <StateCell key="state" object={object} store={store} />,
+          <WithTooltip key="message" data-testid="policy-message">
+            {message}
+          </WithTooltip>,
           <KubeObjectAge key="age" object={object} />,
         ].filter((cell) => cell !== undefined);
       }}
@@ -177,7 +200,7 @@ function ClassicPoliciesList({
 
 const ClassicPoliciesPage = observer(({ model }: { model: ClassicPolicyModel }) => {
   const store = getStore(model);
-  const access = useAccessProbe(model, getProbedNamespaces(model, store));
+  const access = useAccessProbe(model, getProbedNamespaces(model));
 
   let content: ReactNode;
 

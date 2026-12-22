@@ -1,0 +1,22 @@
+# A synthetic ClusterPolicy of the session of SPEC-0002. No controller runs on
+# the definitions tier, so the session writes its status.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: classic-ready
+spec:
+  background: true
+  rules:
+  - name: require-team-label
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      failureAction: Enforce
+      message: The label team is required.
+      pattern:
+        metadata:
+          labels:
+            team: ?*

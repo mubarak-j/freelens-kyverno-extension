@@ -1,0 +1,15 @@
+status:
+  conditions:
+  - type: Ready
+    status: "True"
+    reason: Succeeded
+    message: Ready
+    lastTransitionTime: "2026-12-01T00:00:00Z"
+  autogen:
+    rules:
+    - name: autogen-require-team-label
+      match:
+        any:
+        - resources:
+            kinds:
+            - Deployment

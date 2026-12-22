@@ -855,7 +855,13 @@ either process:
   restricted user, and checks that the namespace filter of the restricted
   user offers its two namespaces only. On the definitions tier, it writes the
   status of a fixture and checks the records of the objects.
-- The sessions of the extension's views come with the specs of its features.
+- `classic-policies.tests.ts` runs on the definitions tier only (SPEC-0002). It
+  checks the lists and details of `ClusterPolicy` and `Policy` in two phases,
+  1.19 and 1.20, as the admin and as the restricted user. Its fixtures are in
+  `integration/fixtures/classic-policies/`.
+- `classic-policies-kyverno.tests.ts` runs on the real tier only. It compares
+  the State and Message cells with the Ready condition that kubectl reads.
+- The sessions of the other views come with the specs of their features.
 
 The tests are deterministic, so nothing retries them: the config sets no
 `retry`, and the workflow runs the step once, under `timeout 600`. A retry

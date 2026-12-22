@@ -1,0 +1,7 @@
+status:
+  conditions:
+  - type: Ready
+    status: "False"
+    reason: Failed
+    message: the webhook of the policy is not configured
+    lastTransitionTime: "2026-12-01T00:00:00Z"

@@ -1,0 +1,22 @@
+# A synthetic Policy of the session of SPEC-0002. The restricted user reads
+# team-a and team-b, and must not see team-c.
+apiVersion: kyverno.io/v1
+kind: Policy
+metadata:
+  name: classic-team-a
+  namespace: team-a
+spec:
+  rules:
+  - name: no-latest-tag
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      failureAction: Audit
+      message: The image tag latest is not allowed.
+      pattern:
+        spec:
+          containers:
+          - image: '!*:latest'

@@ -19,6 +19,7 @@ import {
   closeDetails,
   connectApp,
   disconnectKindCluster,
+  installExtension,
   kindClusterId,
   kindClusterName,
   kubectl,
@@ -97,6 +98,8 @@ describe.skipIf(kindClusterName !== "kyverno-definitions" || !(await appReady({ 
 
     beforeAll(async () => {
       session = await connectApp();
+      // Vitest runs the files in the order of their names, so this one can run before extensions.tests.ts.
+      await installExtension(session);
       before = resources.map(recordObjects);
 
       for (const fixture of fixtures) {

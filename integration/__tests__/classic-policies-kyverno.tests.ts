@@ -15,6 +15,7 @@ import {
   clearNamespaceFilter,
   connectApp,
   disconnectKindCluster,
+  installExtension,
   kindClusterName,
   kubectl,
   openExtensionPage,
@@ -55,6 +56,8 @@ describe.skipIf(kindClusterName !== "kyverno" || !(await appReady({ cluster: tru
 
     beforeAll(async () => {
       session = await connectApp();
+      // Vitest runs the files in the order of their names, so this one can run before extensions.tests.ts.
+      await installExtension(session);
     }, 120 * 1000);
 
     afterAll(async () => {

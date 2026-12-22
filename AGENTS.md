@@ -6,7 +6,7 @@ This file provides guidance to coding agents when working with code in this repo
 
 ## Project Overview
 
-This repository is the Freelens extension for Kyverno. The extension will show Kyverno policies, reports and compliance in Freelens. It is in early development and has no features yet.
+This repository is the Freelens extension for Kyverno. The extension will show Kyverno policies, reports and compliance in Freelens. It is in early development. It shows the lists and details of `ClusterPolicy` and `Policy` (SPEC-0002).
 
 The extension is built on the patterns of the template, freelensapp/freelens-example-extension. If a build, type-check or test pattern is not specific to Kyverno, it follows the template. The Freelens extension docs (`docs/extensions/` in freelensapp/freelens) define the API contract.
 
@@ -200,7 +200,12 @@ pnpm clean:all            # Clean everything (dist, dts, node_modules, tgz)
 ```text
 src/
   main/index.ts                  # Main entry (Main.LensExtension), empty
-  renderer/index.tsx             # Renderer entry (Renderer.LensExtension), empty
+  renderer/index.tsx             # Renderer entry (Renderer.LensExtension): pages, menus, details, custom resources
+  renderer/api/                  # Models, shared types, the classifier of classic policies, the access probe
+  renderer/pages/                # List pages
+  renderer/details/              # Details panels
+  renderer/components/           # Components that pages and details share
+  renderer/icons/                # The icon of the root entry
   common/                        # Code shared by main and renderer, none yet
 test/freelens-extensions.ts      # Runtime stub of @freelensapp/extensions for Vitest
 environment-tests/               # Probes for the per-environment programs
@@ -222,7 +227,7 @@ The helpers of the integration tests look for the sidebar entry of the page `kyv
 
 ## CRD KubeObject Pattern
 
-No Kyverno kind is modeled yet. The models of Kyverno come with their specs. This section gives the pattern that every model follows.
+The models of Kyverno come with their specs. `ClusterPolicy` and `Policy` at `kyverno.io/v1` are modeled (SPEC-0002). This section gives the pattern that every model follows.
 
 A model is a subclass of `Renderer.K8sApi.LensExtensionKubeObject`, one file per kind and API version: `src/renderer/api/<kind>/<kind>-<version>.ts`.
 
@@ -266,7 +271,7 @@ export class MyKindApi extends Renderer.K8sApi.KubeApi<MyKind> {}
 export class MyKindStore extends Renderer.K8sApi.KubeObjectStore<MyKind, MyKindApi> {}
 ```
 
-The file also exports a `KubeApi` and a `KubeObjectStore` subclass. The list page uses the `KubeApi` type for `KubeObjectListLayout`. Neither class is instantiated: the store comes from the host, through `MyKind.getStore()`.
+The file also exports a `KubeApi` and a `KubeObjectStore` subclass. The list page uses the `KubeApi` type for `KubeObjectListLayout`. Neither class is instantiated: the store comes from the host, through `MyKind.getStore()`. The one exception is the access probe of a page (SPEC-0002). It creates the `KubeApi` subclass with `autoRegister: false`, so the host does not register it in place of its own API for the kind (`src/renderer/pages/classic-policies.tsx`).
 
 `src/renderer/index.tsx` registers the details panel of each version in `kubeObjectDetailItems` with `Renderer.K8sApi.detailsFor`. It registers each menu item in `kubeObjectMenuItems` with `Renderer.K8sApi.menuItemFor`. Both helpers take `kind` and `crd.apiVersions` from the model class. Pages go into `clusterPages` and `clusterPageMenus`.
 

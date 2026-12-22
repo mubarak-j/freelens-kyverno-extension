@@ -1,0 +1,18 @@
+.details {
+  display: contents;
+}
+
+.api {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--padding);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.rules {
+  margin-bottom: var(--margin);
+}

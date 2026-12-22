@@ -1,0 +1,66 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.notice {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--padding);
+  padding: var(--padding) calc(var(--padding) * 2);
+  color: var(--textColorSecondary);
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: var(--padding);
+  padding: calc(var(--padding) * 2);
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+
+  // A cell is one line: a long value is cut, and its tooltip carries it whole.
+  :global(.TableCell) {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    &.name {
+      flex-grow: 1.5;
+    }
+
+    &.namespace {
+      flex-grow: 0.8;
+    }
+
+    &.action {
+      flex-grow: 1;
+    }
+
+    &.flag {
+      flex-grow: 0.6;
+    }
+
+    &.rules {
+      flex-grow: 0.4;
+    }
+
+    &.state {
+      flex-grow: 0.8;
+    }
+
+    &.messageCell {
+      flex-grow: 2;
+    }
+
+    &.age {
+      flex-grow: 0.4;
+    }
+  }
+}

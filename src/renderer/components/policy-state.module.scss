@@ -1,0 +1,29 @@
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+}
+
+.mark {
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+}
+
+.ready {
+  background-color: var(--colorOk);
+}
+
+.notReady {
+  background-color: var(--colorError);
+}
+
+.notEnforced {
+  background-color: var(--colorTerminated);
+}
+
+.unknown {
+  background-color: var(--colorVague);
+}

@@ -11,7 +11,16 @@ The npm package is `@mubarak-j/freelens-kyverno-extension`.
 
 This extension for the [Freelens](https://freelens.app) application will show Kyverno policies, reports and compliance in Freelens.
 
-The extension is in early development. It has no features yet.
+The extension is in early development. It shows the classic policies of Kyverno in lists and details panels. The root entry "Kyverno" of the cluster sidebar opens them.
+
+### Resources
+
+| Kind            | API version     | Page                       | Permission it reads                                                            |
+| --------------- | --------------- | -------------------------- | ------------------------------------------------------------------------------ |
+| `ClusterPolicy` | `kyverno.io/v1` | Kyverno > Cluster Policies | `get`, `list` and `watch` on `clusterpolicies.kyverno.io` at the cluster scope |
+| `Policy`        | `kyverno.io/v1` | Kyverno > Policies         | `get`, `list` and `watch` on `policies.kyverno.io` in each namespace it shows  |
+
+The extension writes nothing to the cluster. If a permission is missing, the page names it and shows no empty list.
 
 ## Requirements
 

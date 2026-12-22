@@ -9,23 +9,40 @@ The npm package is `@mubarak-j/freelens-kyverno-extension`.
 
 ## Overview
 
-This extension for the [Freelens](https://freelens.app) application will show Kyverno policies, reports and compliance in Freelens.
+This extension for the [Freelens](https://freelens.app) application shows the policies of [Kyverno](https://kyverno.io) in Freelens. Version 0.1 shows the classic policies, `ClusterPolicy` and `Policy`, in lists and details panels, with the state of each policy. The root entry "Kyverno" of the cluster sidebar opens them. The extension only reads from the cluster.
 
-The extension is in early development. It shows the classic policies of Kyverno in lists and details panels. The root entry "Kyverno" of the cluster sidebar opens them.
+Later 0.x releases add the image validating policies, the policy exceptions, the policy reports and the compliance of the cluster.
 
-### Resources
+![The Cluster Policies list: the action, the flags, the rule count, the state and the message of each policy, one of them not ready, dark theme](docs/screenshots/cluster-policies-dark.png)
 
-| Kind            | API version     | Page                       | Permission it reads                                                            |
-| --------------- | --------------- | -------------------------- | ------------------------------------------------------------------------------ |
-| `ClusterPolicy` | `kyverno.io/v1` | Kyverno > Cluster Policies | `get`, `list` and `watch` on `clusterpolicies.kyverno.io` at the cluster scope |
-| `Policy`        | `kyverno.io/v1` | Kyverno > Policies         | `get`, `list` and `watch` on `policies.kyverno.io` in each namespace it shows  |
+![The Policies list in all namespaces, with the namespace of each policy, dark theme](docs/screenshots/policies-dark.png)
 
-The extension writes nothing to the cluster. If a permission is missing, the page names it and shows no empty list.
+![The details of an image verification policy: its state, settings, rules and generated rules, dark theme](docs/screenshots/cluster-policy-details-dark.png)
 
 ## Requirements
 
-- Freelens >= 2.2.0
-- Kyverno 1.19 or 1.20 on the cluster
+- Freelens 2.2.0 or a later 2.x release
+- Kyverno 1.19 or 1.20 on the cluster. The extension is tested with Kyverno 1.19.2 and 1.20.0.
+
+## Supported APIs
+
+| Kind            | API version     | Page                       |
+| --------------- | --------------- | -------------------------- |
+| `ClusterPolicy` | `kyverno.io/v1` | Kyverno > Cluster Policies |
+| `Policy`        | `kyverno.io/v1` | Kyverno > Policies         |
+
+While the extension is enabled, these two kinds are not in the Custom Resources tree of the sidebar. The extension lists them under "Kyverno".
+
+## Permissions
+
+The extension writes nothing to the cluster. To read the views, a user needs these permissions:
+
+| View             | Permission                                                                     |
+| ---------------- | ------------------------------------------------------------------------------ |
+| Cluster Policies | `get`, `list` and `watch` on `clusterpolicies.kyverno.io` at the cluster scope |
+| Policies         | `get`, `list` and `watch` on `policies.kyverno.io` in each namespace it shows  |
+
+If a permission is missing, the page names the permission and shows no empty list. If a user can read the policies of some namespaces only, the Policies page shows those policies and names the other namespaces. The extension never reads Secrets, and never reads the metrics or other endpoints of Kyverno.
 
 ## Install
 
@@ -49,6 +66,59 @@ Each [release](https://github.com/mubarak-j/freelens-kyverno-extension/releases)
 ### From a directory
 
 Build the extension (see below). Then enter the path to your checkout, the directory with `package.json`, and press Install. Freelens runs the extension from the files in `dist/` of that directory, and lists it as unverified. Use this install to work on the extension: see [Development loop](#development-loop).
+
+## Getting started
+
+1. Install the extension, and open a cluster that runs Kyverno.
+2. In the cluster sidebar, click "Kyverno". The Cluster Policies list opens.
+3. Click the tab "Policies" to list the policies of the namespaces that the namespace filter selects.
+4. Click a policy to open its details.
+
+If the cluster does not have the Kyverno definitions, the page says so.
+
+## Features
+
+### Cluster Policies and Policies
+
+Each list shows one policy per row:
+
+| Column     | Content                                                                                                           |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- |
+| Name       | The name of the policy                                                                                            |
+| Namespace  | The namespace of the policy, on the Policies page only                                                            |
+| Action     | `Enforce`, `Audit` or `Mixed`, over the `validate` rules. If the policy has no `validate` rule, the cell is `N/A` |
+| Background | `Yes` or `No`                                                                                                     |
+| Admission  | `Yes` or `No`                                                                                                     |
+| Rules      | The number of rules                                                                                               |
+| State      | The state of the policy, with a colored mark                                                                      |
+| Message    | The message of the `Ready` condition                                                                              |
+| Age        | The age of the policy                                                                                             |
+
+The State column shows one of four states:
+
+- `Ready`: the policy has the condition `Ready=True`.
+- `Not ready`: the policy has the condition `Ready=False`.
+- `Not enforced`: the cluster runs Kyverno 1.20 or later, which does not run classic policies.
+- `Unknown`: the policy has no `Ready` condition, or a value that the extension does not know.
+
+The extension finds Kyverno 1.20 from the policies themselves. Kyverno 1.20 marks each classic policy with the reason `Unsupported`.
+
+### Details
+
+The details panel of a policy adds a section "Kyverno" below the details of Freelens. The section shows:
+
+- The state and the message of the policy.
+- The API version, with a label that marks it as deprecated.
+- The action, its overrides per namespace, background and admission.
+- The rules: the name, the type, the action and the kinds of each rule. For an image verification rule, the action of each entry shows.
+- The generated rules that Kyverno lists in the status of the policy.
+
+## Limits
+
+- The extension shows only the classic policies, `ClusterPolicy` and `Policy` of `kyverno.io/v1`. Kyverno marks this API as deprecated.
+- Kyverno 1.20 and later do not enforce classic policies, and reject new or changed ones. On such a cluster, every classic policy shows `Not enforced`.
+- The extension does not show policy reports, policy exceptions or the other policy kinds yet.
+- The extension does not change policies. Use your own tools to create, edit or delete them.
 
 ## Build from the source
 

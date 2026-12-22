@@ -54,7 +54,7 @@ The README gets the sections of the kit that it lacks, in the order of the kit: 
 - Permissions: `get`, `list` and `watch` on `clusterpolicies.kyverno.io` and `policies.kyverno.io`, and the states a missing permission shows. The extension writes nothing.
 - Getting started: the root entry "Kyverno" of the cluster sidebar, and what each page shows.
 - Limits: only `kyverno.io/v1` `ClusterPolicy` and `Policy`. Kyverno 1.20 and later do not enforce these kinds, so on 1.20 every one of them shows `Not enforced`. Reports, exceptions and the other policy kinds come in later releases.
-- Two screenshots in `docs/screenshots/`, the Cluster Policies list and the details of a policy. They are taken in the official Freelens 2.2.0, in its default dark theme, on the test cluster `kyverno` with synthetic objects only. A real environment is never photographed.
+- Three screenshots in `docs/screenshots/`: the Cluster Policies list, the Policies list and the details of a policy. They are taken in the official Freelens 2.2.0, in its default dark theme, in a window of 1440 by 900 at twice the pixel density. They show synthetic objects with realistic names only. A real environment is never photographed.
 
 ### The steps
 
@@ -106,4 +106,6 @@ No step reads or writes a cluster beyond the test clusters of SPEC-0003. The tok
 
 ## Notes and deviations
 
-None yet.
+- 2026-12-22, decision of the agent: the tarball of the check comes from `pnpm pack`, not from `pnpm pack:dev`. `pack:dev` bumps the version to a prerelease, and the check needs the version `0.1.0`.
+- 2026-12-22, check before `0.1.0`, by the agent. The official Freelens 2.2.0 ran with a fresh profile that lists the test cluster `kyverno` alone. The tarball of `0.1.0`, with its `.sha256` beside it, installed from the Extensions page as Enabled. On Kyverno 1.20.0, the Policies list showed its policy, and both cluster policies showed `Not enforced`. The details showed the rules table and the generated rules. Neither process logged an error.
+- 2026-12-22, decision of the agent: the README screenshots come from the definitions tier, with a demo set of synthetic policies that only the screenshot script applies. No controller runs there, so the script writes each status, and the lists show `Ready`, `Not ready` and `Unknown` together. The app reads a copy of the kubeconfig whose context is named `eu-west-1`. The tarball of `0.1.0` installed in that profile as well, and neither process logged an error.

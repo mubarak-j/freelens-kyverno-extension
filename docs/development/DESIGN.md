@@ -18,6 +18,14 @@ The views follow the two users of the roadmap goal:
 - Each child opens a page of its own, `clusterpolicies` and `policies`. The host shows the children as tabs on their pages.
 - If more kinds arrive, the children go into a few groups of the domain, such as policies and reports.
 
+## Policy section
+
+The details of a Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and CronJob get a section "Policy", after the details of the host and before the events. It shows the report of that resource: a link to the report, the summary and the results. Kyverno names the report after the UID of the resource. With autogen on, a Deployment, its ReplicaSet and its Pods each have a report of their own, and each section shows its own.
+
+- If no report exists, the section says that no Kyverno policy reported a result for the resource.
+- If the user cannot list the reports in the namespace, the section names the permission.
+- If the cluster does not serve `wgpolicyk8s.io/v1alpha2`, the section is hidden, because Kyverno is not installed.
+
 ## Status
 
 The classifiers are pure functions with unit tests. Each state maps to one token of the theme.
@@ -70,4 +78,5 @@ A refusal is never shown as an empty list. If a page lists two kinds, each kind 
 - A stale list is left to the host. What the host shows after a watch fails is not traced, and the extension adds nothing.
 - The Policy Reports page shows its `openreports.io` notice only if the user can list a report of that group. A user without that permission sees no notice.
 - The check of the `openreports.io` group sends two list requests. On a cluster without that group, both answer `404`, and Chromium logs each one as a console error.
+- The Policy section reads the report once, when the details open. A result that Kyverno writes later shows after the details open again. One request per open costs less than a watch of every report in the namespace.
 - The root entry and the child "Cluster Policies" open the same list until the overview exists. The overview then takes the root page.

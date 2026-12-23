@@ -10,9 +10,9 @@ The extension runs in the renderer process only. All data come from the Kubernet
 
 The extension reads the cluster through the host. It opens no connection of its own. In order of preference, it uses these paths:
 
-1. Watched stores of the Kubernetes API, one model class and one store per kind and version. The lists, the details and the Policy section on workload details read them.
+1. Watched stores of the Kubernetes API, one model class and one store per kind and version. The lists and the details read them.
 2. The event store of the host, shared with Freelens, for the blocked requests view. A blocked request is an event with the action `Resource Blocked` and a `reportingComponent` from a closed set: `kyverno-admission`, `kyverno-scan`, `kyverno-generate`, `kyverno-mutate`, `kyverno-cleanup`, `globalcontext-controller`, and `kyverno-init` at 1.20 only. The reason `PolicyViolation` alone does not mark one, because the background scan writes it too. The view sorts by `eventTime`. Known limit: if a request matches a `Deny` policy, a failing `Audit` policy of the same request gets a blocked event too.
-3. On-demand lists. If watching every report is too slow, the report views use them.
+3. On-demand lists. The Policy section on workload details sends one list of `PolicyReport` in the namespace of the resource, with a field selector on the UID of the resource. If watching every report is too slow, the report views also use them.
 
 If the API server denies a list, the list layout of the host shows an empty list with a warning icon. The page sees an empty, loaded store, so each page probes its access with a list request of its own (`src/renderer/api/access.ts`). If permissions hide data, the view says so. The state of a policy comes from the model of the extension, not from the host's columns.
 

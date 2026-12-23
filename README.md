@@ -250,4 +250,6 @@ Kyverno is a trademark of The Linux Foundation. This extension is not affiliated
 
 Copyright (c) 2026 Mubarak Jama.
 
+Copyright (c) 2025-2026 Freelens Authors.
+
 [MIT License](https://opensource.org/licenses/MIT)

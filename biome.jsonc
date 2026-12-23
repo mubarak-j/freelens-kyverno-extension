@@ -29,7 +29,9 @@
     // The Kubernetes manifests keep their sequences unindented, which Biome
     // cannot do, so yamlfmt formats them with the .yamlfmt.yaml of their
     // directory. pnpm writes its own lockfile and workspace file, and Trunk
-    // rewrites its own .trunk/trunk.yaml on every trunk upgrade.
+    // rewrites its own .trunk/trunk.yaml on every trunk upgrade. The rules of
+    // Claude Code in .claude/rules/ start with YAML frontmatter, which the
+    // Markdown formatter of Biome turns into a heading.
     "includes": [
       "**",
       "!**/.trunk/**",
@@ -40,7 +42,8 @@
       "!**/integration/fixtures/**",
       "!**/integration/environment/**",
       "!**/pnpm-lock.yaml",
-      "!**/pnpm-workspace.yaml"
+      "!**/pnpm-workspace.yaml",
+      "!**/.claude/rules/**"
     ]
   },
   "formatter": {

@@ -1,0 +1,344 @@
+# A demo set with realistic names, for the screenshots of the README. Everything
+# is synthetic. The policies audit the namespaces labeled demo, except
+# restrict-image-registries, which denies the requests of other objects, so
+# that blocked requests exist. Some workloads fail the audit policies.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+  labels: {demo: "true"}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: payments
+  labels: {demo: "true"}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels: {demo: "true"}
+---
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: require-image-digest
+spec:
+  validationActions:
+  - Audit
+  failurePolicy: Ignore
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        demo: "true"
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: [v1]
+      operations: [CREATE, UPDATE]
+      resources: [pods]
+  validationConfigurations:
+    mutateDigest: false
+    verifyDigest: false
+    required: false
+  # The key is synthetic and no validation calls it. The CRD requires an attestor.
+  attestors:
+  - name: demo-key
+    cosign:
+      key:
+        data: |-
+          -----BEGIN PUBLIC KEY-----
+          MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEiCA7qO4PzhYPHvFt5ZOMak+AMlPW
+          JbwyKK9WQyaCioz/ETJoAnzaP2reQXaKo8/L4lMcNxUqwtGDn89r5IKIVQ==
+          -----END PUBLIC KEY-----
+  validations:
+  - expression: object.spec.containers.all(c, c.image.contains('@sha256:'))
+    message: Images must be pinned to a digest.
+---
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: disallow-latest-tag
+spec:
+  validationActions:
+  - Audit
+  failurePolicy: Ignore
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        demo: "true"
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: [v1]
+      operations: [CREATE, UPDATE]
+      resources: [pods]
+  validationConfigurations:
+    mutateDigest: false
+    verifyDigest: false
+    required: false
+  # The key is synthetic and no validation calls it. The CRD requires an attestor.
+  attestors:
+  - name: demo-key
+    cosign:
+      key:
+        data: |-
+          -----BEGIN PUBLIC KEY-----
+          MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEiCA7qO4PzhYPHvFt5ZOMak+AMlPW
+          JbwyKK9WQyaCioz/ETJoAnzaP2reQXaKo8/L4lMcNxUqwtGDn89r5IKIVQ==
+          -----END PUBLIC KEY-----
+  validations:
+  - expression: object.spec.containers.all(c, !c.image.endsWith(':latest'))
+    message: The image tag latest is not allowed.
+---
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: restrict-image-registries
+spec:
+  validationActions:
+  - Deny
+  failurePolicy: Ignore
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        demo: "true"
+    # Kyverno marks every failing audit policy of a request as blocked when a
+    # Deny policy matches it. So this policy skips the demo workloads.
+    objectSelector:
+      matchExpressions:
+      - {key: demo-workload, operator: DoesNotExist}
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: [v1]
+      operations: [CREATE, UPDATE]
+      resources: [pods]
+  validationConfigurations:
+    mutateDigest: false
+    verifyDigest: false
+    required: false
+  # The key is synthetic and no validation calls it. The CRD requires an attestor.
+  attestors:
+  - name: demo-key
+    cosign:
+      key:
+        data: |-
+          -----BEGIN PUBLIC KEY-----
+          MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEiCA7qO4PzhYPHvFt5ZOMak+AMlPW
+          JbwyKK9WQyaCioz/ETJoAnzaP2reQXaKo8/L4lMcNxUqwtGDn89r5IKIVQ==
+          -----END PUBLIC KEY-----
+  validations:
+  - expression: object.spec.containers.all(c, c.image.startsWith('registry.k8s.io/'))
+    message: Images must come from registry.k8s.io.
+---
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedImageValidatingPolicy
+metadata:
+  name: require-pause-image
+  namespace: payments
+spec:
+  validationActions:
+  - Audit
+  failurePolicy: Ignore
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: payments
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: [v1]
+      operations: [CREATE, UPDATE]
+      resources: [pods]
+  validationConfigurations:
+    mutateDigest: false
+    verifyDigest: false
+    required: false
+  # The key is synthetic and no validation calls it. The CRD requires an attestor.
+  attestors:
+  - name: demo-key
+    cosign:
+      key:
+        data: |-
+          -----BEGIN PUBLIC KEY-----
+          MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEiCA7qO4PzhYPHvFt5ZOMak+AMlPW
+          JbwyKK9WQyaCioz/ETJoAnzaP2reQXaKo8/L4lMcNxUqwtGDn89r5IKIVQ==
+          -----END PUBLIC KEY-----
+  validations:
+  - expression: object.spec.containers.all(c, c.image.startsWith('registry.k8s.io/pause'))
+    message: The payments team runs approved base images only.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: shop
+  labels: {demo-workload: "true"}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: frontend}
+  template:
+    metadata:
+      labels: {demo-workload: "true", app: frontend}
+    spec:
+      containers:
+      - name: frontend
+        image: registry.k8s.io/pause@sha256:afb61768ce381961ca0beff95337601f29dc70ff3ed14e5e4b3e5699057e6aa8
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart
+  namespace: shop
+  labels: {demo-workload: "true"}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: cart}
+  template:
+    metadata:
+      labels: {demo-workload: "true", app: cart}
+    spec:
+      containers:
+      - name: cart
+        image: registry.k8s.io/pause:3.10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+  namespace: shop
+  labels: {demo-workload: "true"}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: catalog}
+  template:
+    metadata:
+      labels: {demo-workload: "true", app: catalog}
+    spec:
+      containers:
+      - name: catalog
+        image: registry.k8s.io/pause:latest
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: search
+  namespace: shop
+  labels: {demo-workload: "true"}
+spec:
+  replicas: 1
+  serviceName: search
+  selector:
+    matchLabels: {app: search}
+  template:
+    metadata:
+      labels: {demo-workload: "true", app: search}
+    spec:
+      containers:
+      - name: search
+        image: registry.k8s.io/pause@sha256:afb61768ce381961ca0beff95337601f29dc70ff3ed14e5e4b3e5699057e6aa8
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: payments
+  labels: {demo-workload: "true"}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {demo-workload: "true", app: api}
+    spec:
+      containers:
+      - name: api
+        image: registry.k8s.io/pause@sha256:afb61768ce381961ca0beff95337601f29dc70ff3ed14e5e4b3e5699057e6aa8
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ledger
+  namespace: payments
+  labels: {demo-workload: "true"}
+spec:
+  replicas: 1
+  serviceName: ledger
+  selector:
+    matchLabels: {app: ledger}
+  template:
+    metadata:
+      labels: {demo-workload: "true", app: ledger}
+    spec:
+      containers:
+      - name: ledger
+        image: registry.k8s.io/pause@sha256:afb61768ce381961ca0beff95337601f29dc70ff3ed14e5e4b3e5699057e6aa8
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: settlement
+  namespace: payments
+  labels: {demo-workload: "true"}
+spec:
+  schedule: 0 2 * * *
+  suspend: true
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels: {demo-workload: "true", app: settlement}
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: settlement
+            image: registry.k8s.io/pause:3.10
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-exporter
+  namespace: monitoring
+  labels: {demo-workload: "true"}
+spec:
+  selector:
+    matchLabels: {app: node-exporter}
+  template:
+    metadata:
+      labels: {demo-workload: "true", app: node-exporter}
+    spec:
+      containers:
+      - name: node-exporter
+        image: registry.k8s.io/pause:3.10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert-relay
+  namespace: monitoring
+  labels: {demo-workload: "true"}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: alert-relay}
+  template:
+    metadata:
+      labels: {demo-workload: "true", app: alert-relay}
+    spec:
+      containers:
+      - name: alert-relay
+        image: registry.k8s.io/pause@sha256:afb61768ce381961ca0beff95337601f29dc70ff3ed14e5e4b3e5699057e6aa8

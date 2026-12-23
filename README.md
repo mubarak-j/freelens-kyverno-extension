@@ -13,6 +13,10 @@ This extension for the [Freelens](https://freelens.app) application shows the po
 
 It also shows the policy reports, and the results of a workload in a "Policy" section of its details panel. The page "Blocked Requests" lists the recent requests that Kyverno denied.
 
+![The overview: the compliance rate and the counts of each result, the policies and the namespaces with the most failures first, and the recent blocked requests, dark theme](docs/screenshots/overview-dark.png)
+
+![The Blocked Requests list: three requests that a cluster-scoped policy denied in three namespaces, with the policy, the rule, the message and the time, dark theme](docs/screenshots/blocked-requests-dark.png)
+
 ![The Cluster Policies list: the action, the flags, the rule count, the state and the message of each policy, one of them not ready, dark theme](docs/screenshots/cluster-policies-dark.png)
 
 ![The Policies list in all namespaces, with the namespace of each policy, dark theme](docs/screenshots/policies-dark.png)
@@ -213,7 +217,7 @@ Kyverno records the event of a namespaced policy in the namespace of that policy
 - The overview finds the controller owner of Pods, ReplicaSets and Jobs only. If you cannot list one of these kinds, the overview counts its objects as top-level resources.
 - The overview loads every report, Pod, ReplicaSet and Job of the selected namespaces. Its speed on a large cluster was not measured yet.
 - Kubernetes keeps events for one hour by default, so the page Blocked Requests shows recent requests only.
-- If a request matches a policy with the action `Deny`, Kyverno marks every failing policy of that request as blocked, including an `Audit` policy. So the page can list a failure that did not cause the denial.
+- If a request matches a policy with the action `Deny`, Kyverno marks every failing policy of that request as blocked, including an `Audit` policy. This holds even when the `Deny` policy passes and the API server admits the request. So the page can list a request that was not denied.
 - The Policy section reads the report when the details panel opens. To see later results, open the panel again.
 - The extension does not change policies. Use your own tools to create, edit or delete them.
 

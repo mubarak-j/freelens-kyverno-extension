@@ -14,8 +14,6 @@ import { ListPage } from "../components/list-page";
 import { PolicyState } from "../components/policy-state";
 import styles from "./classic-policies.module.scss";
 
-import type { PageAccess } from "../api/access";
-
 const { observer } = MobxReact;
 
 const {
@@ -53,11 +51,11 @@ function formatAction(policy: ClassicPolicyObject): string {
 function ClassicPoliciesList({
   model,
   store,
-  access,
+  isReady,
 }: {
   model: ClassicPolicyModel;
   store: ClassicPolicyStore;
-  access: PageAccess;
+  isReady: boolean;
 }) {
   const kyverno120 = isKyverno120(store.items);
   const sortingCallbacks = {
@@ -77,7 +75,7 @@ function ClassicPoliciesList({
       tableId={`${model.crd.plural}Table`}
       className={styles.list}
       store={store}
-      isReady={access.state !== "loading"}
+      isReady={isReady}
       sortingCallbacks={sortingCallbacks}
       searchFilters={[(object: ClassicPolicy) => object.getSearchFields()]}
       renderHeaderTitle={model.crd.title}
@@ -116,8 +114,12 @@ function ClassicPoliciesList({
 
 const ClassicPoliciesPage = ({ model }: { model: ClassicPolicyModel }) => (
   <ListPage
-    model={model}
-    createProbeApi={() => createProbeApi(model) as Renderer.K8sApi.KubeApi<Renderer.K8sApi.KubeObject>}
+    kinds={[
+      {
+        model,
+        createProbeApi: () => createProbeApi(model) as Renderer.K8sApi.KubeApi<Renderer.K8sApi.KubeObject>,
+      },
+    ]}
     notice={
       <>
         <Badge label="Deprecated" small />
@@ -126,7 +128,7 @@ const ClassicPoliciesPage = ({ model }: { model: ClassicPolicyModel }) => (
       </>
     }
   >
-    {(store, access) => <ClassicPoliciesList model={model} store={store as ClassicPolicyStore} access={access} />}
+    {([store], isReady) => <ClassicPoliciesList model={model} store={store as ClassicPolicyStore} isReady={isReady} />}
   </ListPage>
 );
 

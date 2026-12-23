@@ -26,13 +26,13 @@ Later 0.x releases add the policy reports and the compliance of the cluster.
 
 ## Supported APIs
 
-| Kind                              | API version              | Page                                           |
-| --------------------------------- | ------------------------ | ---------------------------------------------- |
-| `ClusterPolicy`                   | `kyverno.io/v1`          | Kyverno > Cluster Policies                     |
-| `Policy`                          | `kyverno.io/v1`          | Kyverno > Policies                             |
-| `PolicyException`                 | `kyverno.io/v2`          | Kyverno > Policy Exceptions                    |
-| `ImageValidatingPolicy`           | `policies.kyverno.io/v1` | Kyverno > Image Validating Policies            |
-| `NamespacedImageValidatingPolicy` | `policies.kyverno.io/v1` | Kyverno > Namespaced Image Validating Policies |
+| Kind                              | API version              | Page                                |
+| --------------------------------- | ------------------------ | ----------------------------------- |
+| `ClusterPolicy`                   | `kyverno.io/v1`          | Kyverno > Cluster Policies          |
+| `Policy`                          | `kyverno.io/v1`          | Kyverno > Policies                  |
+| `PolicyException`                 | `kyverno.io/v2`          | Kyverno > Policy Exceptions         |
+| `ImageValidatingPolicy`           | `policies.kyverno.io/v1` | Kyverno > Image Validating Policies |
+| `NamespacedImageValidatingPolicy` | `policies.kyverno.io/v1` | Kyverno > Image Validating Policies |
 
 While the extension is enabled, these kinds are not in the Custom Resources tree of the sidebar. The extension lists them under "Kyverno".
 
@@ -40,17 +40,16 @@ While the extension is enabled, these kinds are not in the Custom Resources tree
 
 The extension writes nothing to the cluster. To read the views, a user needs these permissions:
 
-| View                                 | Permission                                                                                                      |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Cluster Policies                     | `get`, `list` and `watch` on `clusterpolicies.kyverno.io` at the cluster scope                                  |
-| Policies                             | `get`, `list` and `watch` on `policies.kyverno.io` in each namespace it shows                                   |
-| Policy Exceptions                    | `get`, `list` and `watch` on `policyexceptions.kyverno.io` in each namespace it shows                           |
-| Image Validating Policies            | `get`, `list` and `watch` on `imagevalidatingpolicies.policies.kyverno.io` at the cluster scope                 |
-| Namespaced Image Validating Policies | `get`, `list` and `watch` on `namespacedimagevalidatingpolicies.policies.kyverno.io` in each namespace it shows |
+| View                      | Permission                                                                                                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cluster Policies          | `get`, `list` and `watch` on `clusterpolicies.kyverno.io` at the cluster scope                                                                                                             |
+| Policies                  | `get`, `list` and `watch` on `policies.kyverno.io` in each namespace it shows                                                                                                              |
+| Policy Exceptions         | `get`, `list` and `watch` on `policyexceptions.kyverno.io` in each namespace it shows                                                                                                      |
+| Image Validating Policies | `get`, `list` and `watch` on `imagevalidatingpolicies.policies.kyverno.io` at the cluster scope, and on `namespacedimagevalidatingpolicies.policies.kyverno.io` in each namespace it shows |
 
 The view role of the Kyverno chart grants no read on `policyexceptions.kyverno.io`. So most users see a refusal on the Policy Exceptions page.
 
-If a permission is missing, the page names the permission and shows no empty list. If a user can read the policies of some namespaces only, the Policies page shows those policies and names the other namespaces. The extension never reads Secrets, and never reads the metrics or other endpoints of Kyverno.
+If a permission is missing, the page names the permission and shows no empty list. If a user can read the policies of some namespaces only, the page shows those policies and names the other namespaces. If a page lists two kinds and the user can read one, it lists that kind and names the other. The extension never reads Secrets, and never reads the metrics or other endpoints of Kyverno.
 
 ## Install
 
@@ -135,7 +134,11 @@ The details panel shows:
 
 ### Image Validating Policies
 
-The pages Image Validating Policies and Namespaced Image Validating Policies list the two image kinds of `policies.kyverno.io`. Each row shows the validation actions, background, admission, the number of validations, the state, the message and the age. The Namespaced page also shows the namespace.
+The page Image Validating Policies lists both image kinds of `policies.kyverno.io` in one table. The cluster-scoped `ImageValidatingPolicy` objects come first, with the label `Cluster` in the Namespace column. The namespaced `NamespacedImageValidatingPolicy` objects follow, with their namespace. Each row also shows the validation actions, background, admission, the number of validations, the state, the message and the age.
+
+A cluster-scoped policy applies in every namespace. So if you select namespaces in the filter, the page still shows every cluster-scoped policy, and only the namespaced policies of those namespaces.
+
+If you can read only one of the two kinds, the page lists that kind. A line above the list names the other kind and the permission it takes.
 
 The State column shows one of three states:
 

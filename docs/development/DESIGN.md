@@ -12,7 +12,8 @@ The views follow the two users of the roadmap goal:
 ## Navigation
 
 - One root entry, "Kyverno", with an original monochrome icon. It opens the page `kyverno`.
-- Its children are text only: "Cluster Policies", "Policies", "Policy Exceptions", "Image Validating Policies" and "Namespaced Image Validating Policies". The two longest titles wrap in the sidebar.
+- Its children are text only: "Cluster Policies", "Policies", "Policy Exceptions" and "Image Validating Policies".
+- A `policies.kyverno.io` kind and its namespaced twin share one page. The cluster-scoped objects come first, with the label `Cluster` in the Namespace column. A namespace filter narrows only the namespaced objects, because a cluster-scoped policy applies in every namespace. The header counts the rows of both kinds.
 - The root opens the page `kyverno`. Until the overview exists, that page shows the Cluster Policies list. The overview then takes it.
 - Each child opens a page of its own, `clusterpolicies` and `policies`. The host shows the children as tabs on their pages.
 - If more kinds arrive, the children go into a few groups of the domain, such as policies and reports.
@@ -48,7 +49,7 @@ The Policy Exceptions page shows the line "Kyverno 1.20 and later do not apply t
 
 ## Restricted access
 
-A refusal is never shown as an empty list. If the user cannot list a kind, the view names the kind and the permission it takes. The store of the host shows a denied list as an empty one. So each page probes its access with a list request of its own. The view decides from the status code of that answer. It never decides from a rules review or from the text of an error.
+A refusal is never shown as an empty list. If a page lists two kinds, each kind is probed on its own. The page lists the kinds that the user can read, and a line names each other kind. If the user can read neither, each kind gets its message. If the user cannot list a kind, the view names the kind and the permission it takes. The store of the host shows a denied list as an empty one. So each page probes its access with a list request of its own. The view decides from the status code of that answer. It never decides from a rules review or from the text of an error.
 
 ## Known trade-offs
 

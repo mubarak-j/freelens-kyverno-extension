@@ -12,7 +12,7 @@ The views follow the two users of the roadmap goal:
 ## Navigation
 
 - One root entry, "Kyverno", with an original monochrome icon. It opens the page `kyverno`, the overview.
-- Its children are text only: "Cluster Policies", "Policies", "Policy Exceptions", "Image Validating Policies", "Policy Reports" and "Blocked Requests".
+- Its children are text only: "Overview", which opens the same page as the root, then "Cluster Policies", "Policies", "Policy Exceptions", "Image Validating Policies", "Policy Reports" and "Blocked Requests".
 - A cluster-scoped kind and its namespaced twin share one page, for the `policies.kyverno.io` kinds and for the reports. The cluster-scoped objects come first, with the label `Cluster` in the Namespace column. A namespace filter narrows only the namespaced objects, because a cluster-scoped policy applies in every namespace. The header counts the rows of both kinds.
 - Each child opens a page of its own, `clusterpolicies` and `policies`. The host shows the children as tabs on their pages.
 - If more kinds arrive, the children go into a few groups of the domain, such as policies and reports.

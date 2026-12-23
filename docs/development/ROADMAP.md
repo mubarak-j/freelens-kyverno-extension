@@ -13,7 +13,7 @@ The features below are built in this order, one pull request each. A pull reques
 - [x] The Policy section on the details of Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and CronJob
 - [x] The blocked requests view
 - [x] The overview: compliance rates, most failures and recent blocked requests
-- [ ] The overview at scale: measure it with 5,000 reports, measure the cost of the owner lookup, and add paging if the limits of the brief are passed
+- [x] The overview at scale: measure it with 5,000 reports, measure the cost of the owner lookup, and add paging if the limits of the brief are passed
 - [ ] `ValidatingPolicy`, `MutatingPolicy`, `GeneratingPolicy`, `DeletingPolicy` and their namespaced kinds
 - [ ] `policies.kyverno.io` `PolicyException`
 - [ ] Reports in the `openreports.io` group

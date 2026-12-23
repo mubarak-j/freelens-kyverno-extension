@@ -60,6 +60,21 @@ kubectl --kubeconfig .e2e/kubeconfig --context kind-kyverno -n probe-enforce run
 
 Every new feature has unit tests for its logic. A new integration session is not required. Add one if a bug shows that a unit test cannot catch it.
 
+## The overview at scale
+
+`pnpm e2e:seed:reports` writes 5,000 synthetic `PolicyReport` objects to the cluster `kyverno`, in the namespaces `scale-01` to `scale-10`. Each report has four results, and one report in seven fails. `--count N` changes the number, and `--delete` deletes the namespaces.
+
+On 2026-12-23, the agent measured `0.2.0` in the official Freelens 2.2.0 on macOS, with a fresh profile and all namespaces selected. Each run started the app cold and opened the overview from the Nodes page:
+
+| Reports                  | First load    | Extra JS heap |
+| ------------------------ | ------------- | ------------- |
+| 45, the environment only | 55 to 126 ms  | 1 to 1.5 MB   |
+| 5,045, with the seed     | 425 to 783 ms | 12 to 12.5 MB |
+
+The first load is the time from the click on Overview to the first figure. The figures did not change after it. The memory of all the processes of the app moved by up to 90 MB between runs without a change in the data, so the JS heap after garbage collection is the measure.
+
+A Vitest timing on Node 24 gave the cost of one render with 5,000 reports of four results. `getCompliance` took 6 ms when no resource was owned. The owner lookup over 7,500 Pods, ReplicaSets and Jobs took 0.7 ms.
+
 ## Running the integration tests locally
 
 1. Run `pnpm e2e:cluster:up:definitions`.

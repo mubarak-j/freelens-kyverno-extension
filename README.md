@@ -55,7 +55,7 @@ The extension writes nothing to the cluster. To read the views, a user needs the
 | Policy Reports            | `get`, `list` and `watch` on `clusterpolicyreports.wgpolicyk8s.io` at the cluster scope, and on `policyreports.wgpolicyk8s.io` in each namespace it shows                                  |
 | Policy section            | `list` on `policyreports.wgpolicyk8s.io` in the namespace of the resource                                                                                                                  |
 | Overview                  | The permissions of Policy Reports and Blocked Requests, and `list` and `watch` on `pods`, `replicasets.apps` and `jobs.batch`                                                              |
-| Blocked Requests          | `get`, `list` and `watch` on `events` in each namespace it shows                                                                                                                           |
+| Blocked Requests          | `get`, `list` and `watch` on `events` in each namespace it shows, and the permissions of Image Validating Policies to leave out the requests that were not denied                          |
 
 The Policy Reports page also sends one list request for `reports.openreports.io` and one for `clusterreports.openreports.io`. If either one is denied, the page shows no notice about them.
 
@@ -217,7 +217,7 @@ Kyverno records the event of a namespaced policy in the namespace of that policy
 - The overview finds the controller owner of Pods, ReplicaSets and Jobs only. If you cannot list one of these kinds, the overview counts its objects as top-level resources.
 - The overview loads every report, Pod, ReplicaSet and Job of the selected namespaces. Its speed on a large cluster was not measured yet.
 - Kubernetes keeps events for one hour by default, so the page Blocked Requests shows recent requests only.
-- If a request matches a policy with the action `Deny`, Kyverno marks every failing policy of that request as blocked, including an `Audit` policy. This holds even when the `Deny` policy passes and the API server admits the request. So the page can list a request that was not denied.
+- If a request matches a policy with the action `Deny`, Kyverno marks every failing policy of that request as blocked, including an `Audit` policy. This holds even when the `Deny` policy passes and the API server admits the request. The page leaves out such an event if its policy is an image validating policy without the action `Deny`. It keeps the event if you cannot read that policy, or if the policy is a `ValidatingPolicy`, which the extension does not read yet.
 - The Policy section reads the report when the details panel opens. To see later results, open the panel again.
 - The extension does not change policies. Use your own tools to create, edit or delete them.
 

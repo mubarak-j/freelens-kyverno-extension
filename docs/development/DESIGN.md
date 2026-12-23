@@ -41,6 +41,7 @@ The page Blocked Requests lists the events that mark a blocked request, as `ARCH
 - The Result column uses the marks of the report results. A note in another form shows `Unknown`, and its full text as the message.
 - The resource has no link, because it does not exist. The policy has a link, and its kind in a dimmed text.
 - The Namespace column shows the namespace of the resource, not of the event.
+- An event whose policy is a loaded image validating policy without the action `Deny` is left out, because Kyverno admitted that request. The page and the overview load the image policy stores for this.
 
 ## Status
 

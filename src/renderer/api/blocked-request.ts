@@ -18,9 +18,20 @@ const kyvernoComponents = new Set([
   "kyverno-init",
 ]);
 
-/** The reason `PolicyViolation` alone does not mark one, because the background scan records it too. */
-export const isBlockedRequest = (event: KubeEvent) =>
-  event.action === "Resource Blocked" && kyvernoComponents.has(event.reportingComponent ?? "");
+/** The validation actions of the policy with this UID, or `undefined` for a policy that the view does not know. */
+export type PolicyActions = (uid: string) => readonly string[] | undefined;
+
+const unknownPolicy: PolicyActions = () => undefined;
+
+/**
+ * The reason `PolicyViolation` alone does not mark one, because the background scan records it too. If a `Deny` policy
+ * matches a request, Kyverno also marks its failing `Audit` policies as blocked, even when it admits the request. So an
+ * event whose policy is known and has no `Deny` action is left out. An event of an unknown policy stays.
+ */
+export const isBlockedRequest = (event: KubeEvent, policyActions: PolicyActions = unknownPolicy) =>
+  event.action === "Resource Blocked" &&
+  kyvernoComponents.has(event.reportingComponent ?? "") &&
+  (policyActions(event.involvedObject.uid)?.includes("Deny") ?? true);
 
 export interface BlockedNote {
   rule?: string;

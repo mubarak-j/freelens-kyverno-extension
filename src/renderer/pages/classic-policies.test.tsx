@@ -40,7 +40,7 @@ describe("the classic policy pages", () => {
     render(<ClusterPoliciesPage />);
 
     expect(await screen.findByTestId("list")).toBeDefined();
-    expect(screen.getByTestId("classic-policies-notice").textContent).toContain(NOTICE);
+    expect(screen.getByTestId("page-notice").textContent).toContain(NOTICE);
     expect(screen.queryAllByTestId("row")).toHaveLength(0);
   });
 
@@ -100,7 +100,7 @@ describe("the classic policy pages", () => {
 
     render(<ClusterPoliciesPage />);
 
-    expect((await screen.findByTestId("classic-policies-message")).textContent).toBe(
+    expect((await screen.findByTestId("page-message")).textContent).toBe(
       "You cannot list Cluster Policies. Listing them takes the permission list on clusterpolicies.kyverno.io at the cluster scope.",
     );
     expect(screen.queryByTestId("list")).toBeNull();
@@ -127,9 +127,7 @@ describe("the classic policy pages", () => {
 
     render(<PoliciesPage />);
 
-    expect((await screen.findByTestId("classic-policies-partial")).textContent).toContain(
-      "You cannot list Policies in team-c.",
-    );
+    expect((await screen.findByTestId("page-partial")).textContent).toContain("You cannot list Policies in team-c.");
     expect(within(screen.getByTestId("row")).getByText("team-a-policy")).toBeDefined();
   });
 
@@ -141,7 +139,7 @@ describe("the classic policy pages", () => {
 
     render(<ClusterPoliciesPage />);
 
-    expect((await screen.findByTestId("classic-policies-message")).textContent).toContain(
+    expect((await screen.findByTestId("page-message")).textContent).toContain(
       "The Kyverno definitions are not in the cluster",
     );
   });
@@ -152,7 +150,7 @@ describe("the classic policy pages", () => {
 
     render(<ClusterPoliciesPage />);
 
-    expect((await screen.findByTestId("classic-policies-message")).textContent).toBe(
+    expect((await screen.findByTestId("page-message")).textContent).toBe(
       "The check of the access to Cluster Policies failed: etcd is down",
     );
   });

@@ -7,7 +7,7 @@ The features below are built in this order, one pull request each. A pull reques
 ## Features
 
 - [x] `ClusterPolicy` and `Policy`: lists and details, with the state `Not enforced` on Kyverno 1.20
-- [ ] `kyverno.io` `PolicyException`: list and details, with its group
+- [x] `kyverno.io` `PolicyException`: list and details, with its group
 - [ ] `ImageValidatingPolicy` and `NamespacedImageValidatingPolicy`: lists and details
 - [ ] `PolicyReport` and `ClusterPolicyReport`: lists and details, and the `openreports.io` notice
 - [ ] The Policy section on the details of Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and CronJob

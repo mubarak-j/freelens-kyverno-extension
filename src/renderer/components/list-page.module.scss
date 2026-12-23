@@ -1,0 +1,22 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.notice {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--padding);
+  padding: var(--padding) calc(var(--padding) * 2);
+  color: var(--textColorSecondary);
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: var(--padding);
+  padding: calc(var(--padding) * 2);
+}

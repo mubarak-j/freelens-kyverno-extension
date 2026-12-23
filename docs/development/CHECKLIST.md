@@ -50,6 +50,10 @@ The pitfalls to check while you build a feature. Each one cost time once. If a n
 - The view role of the chart grants read on every `policies.kyverno.io` kind and on the `wgpolicyk8s.io` reports. It grants no read on the `kyverno.io` `PolicyException`, so most users get a `403` there.
 - If `loadAll` of a store fails, it does not throw. A `try` around it turns a denied list into "no data" without a notice.
 
+## Host components
+
+- The `Table` of the host renders only the children whose type is `TableRow` itself. A component that returns rows renders nothing, so build the rows with a plain function. The unit test stub renders such a component, so only a check in Freelens shows the gap.
+
 ## After each release
 
 - `npm view @mubarak-j/freelens-kyverno-extension dist-tags` shows the new version under `latest`.

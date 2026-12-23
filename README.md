@@ -26,21 +26,25 @@ Later 0.x releases add the image validating policies, the policy exceptions, the
 
 ## Supported APIs
 
-| Kind            | API version     | Page                       |
-| --------------- | --------------- | -------------------------- |
-| `ClusterPolicy` | `kyverno.io/v1` | Kyverno > Cluster Policies |
-| `Policy`        | `kyverno.io/v1` | Kyverno > Policies         |
+| Kind              | API version     | Page                        |
+| ----------------- | --------------- | --------------------------- |
+| `ClusterPolicy`   | `kyverno.io/v1` | Kyverno > Cluster Policies  |
+| `Policy`          | `kyverno.io/v1` | Kyverno > Policies          |
+| `PolicyException` | `kyverno.io/v2` | Kyverno > Policy Exceptions |
 
-While the extension is enabled, these two kinds are not in the Custom Resources tree of the sidebar. The extension lists them under "Kyverno".
+While the extension is enabled, these kinds are not in the Custom Resources tree of the sidebar. The extension lists them under "Kyverno".
 
 ## Permissions
 
 The extension writes nothing to the cluster. To read the views, a user needs these permissions:
 
-| View             | Permission                                                                     |
-| ---------------- | ------------------------------------------------------------------------------ |
-| Cluster Policies | `get`, `list` and `watch` on `clusterpolicies.kyverno.io` at the cluster scope |
-| Policies         | `get`, `list` and `watch` on `policies.kyverno.io` in each namespace it shows  |
+| View              | Permission                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| Cluster Policies  | `get`, `list` and `watch` on `clusterpolicies.kyverno.io` at the cluster scope        |
+| Policies          | `get`, `list` and `watch` on `policies.kyverno.io` in each namespace it shows         |
+| Policy Exceptions | `get`, `list` and `watch` on `policyexceptions.kyverno.io` in each namespace it shows |
+
+The view role of the Kyverno chart grants no read on `policyexceptions.kyverno.io`. So most users see a refusal on the Policy Exceptions page.
 
 If a permission is missing, the page names the permission and shows no empty list. If a user can read the policies of some namespaces only, the Policies page shows those policies and names the other namespaces. The extension never reads Secrets, and never reads the metrics or other endpoints of Kyverno.
 
@@ -113,11 +117,25 @@ The details panel of a policy adds a section "Kyverno" below the details of Free
 - The rules: the name, the type, the action and the kinds of each rule. For an image verification rule, the action of each entry shows.
 - The generated rules that Kyverno lists in the status of the policy.
 
+### Policy Exceptions
+
+The Policy Exceptions page lists the `PolicyException` kind of `kyverno.io`. Its header names the group, because `policies.kyverno.io` has a kind of the same name. Each row shows the name, the namespace, the excepted policies, the matched kinds, background and the age. An excepted policy is `NAME` for a `ClusterPolicy` and `NAMESPACE/NAME` for a `Policy`.
+
+The details panel shows:
+
+- The API version, with a label that marks it as deprecated.
+- Background, and the number of conditions if the exception has any.
+- The exceptions: the policy, its kind and the rule name patterns.
+- The match: the kinds, namespaces and names of each `any` or `all` filter.
+- The Pod Security controls, if the exception has any.
+
 ## Limits
 
 - The extension shows only the classic policies, `ClusterPolicy` and `Policy` of `kyverno.io/v1`. Kyverno marks this API as deprecated.
 - Kyverno 1.20 and later do not enforce classic policies, and reject new or changed ones. On such a cluster, every classic policy shows `Not enforced`.
-- The extension does not show policy reports, policy exceptions or the other policy kinds yet.
+- Kyverno 1.20 and later do not apply `kyverno.io` policy exceptions, and reject new or changed ones.
+- The extension does not show the conditions of a policy exception, only their number.
+- The extension does not show policy reports, the `policies.kyverno.io` exceptions or the other policy kinds yet.
 - The extension does not change policies. Use your own tools to create, edit or delete them.
 
 ## Build from the source

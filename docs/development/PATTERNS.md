@@ -48,7 +48,7 @@ export class MyKindApi extends Renderer.K8sApi.KubeApi<MyKind> {}
 export class MyKindStore extends Renderer.K8sApi.KubeObjectStore<MyKind, MyKindApi> {}
 ```
 
-The file also exports a `KubeApi` and a `KubeObjectStore` subclass. The list page uses the `KubeApi` type for `KubeObjectListLayout`. Neither class is instantiated: the store comes from the host, through `MyKind.getStore()`. The one exception is the access probe of a page. It creates the `KubeApi` subclass with `autoRegister: false`, so the host does not register it in place of its own API for the kind (`src/renderer/pages/classic-policies.tsx`).
+The file also exports a `KubeApi` and a `KubeObjectStore` subclass. The list page uses the `KubeApi` type for `KubeObjectListLayout`. Neither class is instantiated: the store comes from the host, through `MyKind.getStore()`. The one exception is the access probe of a page. It creates the `KubeApi` subclass with `autoRegister: false`, so the host does not register it in place of its own API for the kind (`src/renderer/components/list-page.tsx`, with the `createProbeApi` of each page).
 
 `src/renderer/index.tsx` registers the details panel of each version in `kubeObjectDetailItems` with `Renderer.K8sApi.detailsFor`. It registers each menu item in `kubeObjectMenuItems` with `Renderer.K8sApi.menuItemFor`. Both helpers take `kind` and `crd.apiVersions` from the model class. Pages go into `clusterPages` and `clusterPageMenus`.
 

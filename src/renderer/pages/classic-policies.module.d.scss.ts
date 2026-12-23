@@ -1,7 +1,4 @@
 declare const classNames: {
-  readonly page: "page";
-  readonly notice: "notice";
-  readonly message: "message";
   readonly list: "list";
   readonly name: "name";
   readonly namespace: "namespace";

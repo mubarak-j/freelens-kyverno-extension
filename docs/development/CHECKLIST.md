@@ -37,6 +37,7 @@ The pitfalls to check while you build a feature. Each one cost time once. If a n
 - A report result names no kind of its policy. Take the kind from `source` and from the `/` in `policy`, which marks a namespaced policy.
 - A result does not say whether the policy audits or enforces. If a policy blocked a request, the resource does not exist, so it has no report.
 - In a blocked request event, the rule exists only as `[<rule>]` in the note.
+- Kubernetes keeps events for one hour by default. So the blocked requests that `pnpm e2e:cluster:up` sends expire, and `TESTING.md` has the commands that send new ones.
 - Kyverno puts the event of a blocked request on the policy, not on the resource. For a cluster policy, the event is in `default`, so a user with some namespaces never sees it.
 
 ## Access and the host

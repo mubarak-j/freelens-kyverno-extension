@@ -79,6 +79,8 @@ else
     kube -n probe-enforce create deployment blocked-deploy --image=registry.k8s.io/pause:3.10
   blocked "Pod probe-enforce/ivp-blocked" \
     kube -n probe-enforce run ivp-blocked --image=docker.io/library/busybox:1.37 --labels=team=probe --restart=Never
+  blocked "Pod probe-enforce/ivp-latest" \
+    kube -n probe-enforce run ivp-latest --image=registry.k8s.io/pause:latest --labels=team=probe --restart=Never
 
   log "Waiting for the report of Deployment probe-audit/audit-fails"
   for _ in $(seq 60); do

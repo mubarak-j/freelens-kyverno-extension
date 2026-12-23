@@ -11,7 +11,7 @@ The features below are built in this order, one pull request each. A pull reques
 - [x] `ImageValidatingPolicy` and `NamespacedImageValidatingPolicy`: lists and details
 - [x] `PolicyReport` and `ClusterPolicyReport`: lists and details, and the `openreports.io` notice
 - [x] The Policy section on the details of Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and CronJob
-- [ ] The blocked requests view
+- [x] The blocked requests view
 - [ ] The overview: compliance rates, most failures and recent blocked requests. Measure it with 5,000 reports first, and measure the cost of the owner lookup.
 - [ ] `ValidatingPolicy`, `MutatingPolicy`, `GeneratingPolicy`, `DeletingPolicy` and their namespaced kinds
 - [ ] `policies.kyverno.io` `PolicyException`

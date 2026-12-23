@@ -72,6 +72,46 @@ spec:
   - expression: object.spec.containers.all(c, !c.image.endsWith(':latest'))
     message: The image tag latest is not allowed.
 ---
+# Denies the tag latest in probe-enforce, so a blocked request of a
+# cluster-scoped policy has its event in the namespace default.
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: probe-ivp-deny-latest
+spec:
+  validationActions:
+  - Deny
+  failurePolicy: Ignore
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: probe-enforce
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: [v1]
+      operations: [CREATE, UPDATE]
+      resources: [pods]
+  validationConfigurations:
+    mutateDigest: false
+    verifyDigest: false
+    required: false
+  # The key is synthetic and no validation calls it. The CRD requires an attestor.
+  attestors:
+  - name: probe-key
+    cosign:
+      key:
+        data: |-
+          -----BEGIN PUBLIC KEY-----
+          MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEiCA7qO4PzhYPHvFt5ZOMak+AMlPW
+          JbwyKK9WQyaCioz/ETJoAnzaP2reQXaKo8/L4lMcNxUqwtGDn89r5IKIVQ==
+          -----END PUBLIC KEY-----
+  validations:
+  - expression: object.spec.containers.all(c, !c.image.endsWith(':latest'))
+    message: The image tag latest is not allowed in probe-enforce.
+---
 apiVersion: policies.kyverno.io/v1
 kind: NamespacedImageValidatingPolicy
 metadata:

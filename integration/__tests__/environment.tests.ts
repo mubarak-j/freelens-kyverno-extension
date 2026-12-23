@@ -3,7 +3,7 @@
  * Licensed under MIT License. See LICENSE in root directory for more information.
  */
 
-// The test environment of SPEC-0003: Freelens opens the test cluster as the
+// The test environment: Freelens opens the test cluster as the
 // admin and as the restricted user, whose namespace filter offers its two
 // namespaces only. On the definitions tier, a fixture gets its status from the
 // session, and the records of the objects see only the session's own writes.
@@ -64,7 +64,7 @@ describe.skipIf(!(await appReady({ cluster: true })))("test environment", () => 
     expect(offered).not.toContain("team-c");
   });
 
-  // Kyverno 1.20 rejects a new classic policy (SPEC-0001, R1.42), so the real
+  // Kyverno 1.20 rejects a new classic policy, so the real
   // tier takes no such fixture.
   it.skipIf(kindClusterName === "kyverno")("writes the status of a fixture, and records only its writes", () => {
     const before = recordObjects("policies.kyverno.io");

@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  # The tiers of the test environment that the run needs (SPEC-0003, "CI"). The
+  # The tiers of the test environment that the run needs. The
   # definitions tier runs always. The tier of the real project runs on main,
   # every night and on dispatch, and on a pull request only when the change
   # touches the environment, the main process, the shared code, the toolchain
@@ -63,7 +63,7 @@ jobs:
 
     runs-on: ubuntu-24.04-arm
     # The tier of the real project installs Kyverno twice, and is not a
-    # required check (SPEC-0003, "CI").
+    # required check.
     timeout-minutes: ${{ matrix.tier == 'kyverno' && 90 || 60 }}
     continue-on-error: ${{ matrix.tier == 'kyverno' }}
 
@@ -299,7 +299,7 @@ jobs:
 
       # The scripts of the test environment create the cluster of the tier, with
       # the kubeconfigs of the admin and the restricted user in .e2e/, at the
-      # pins of scripts/e2e/versions.yaml (SPEC-0003).
+      # pins of scripts/e2e/versions.yaml.
       - name: Create the test cluster
         run: |
           if [[ "${TIER}" == kyverno ]]; then
@@ -368,8 +368,8 @@ jobs:
           package-manager-cache: false
 
       # The tests run the sessions against the app: the install test, the test
-      # environment and the sessions of SPEC-0002. The sessions of the other
-      # views come with the specs of their features.
+      # environment and the classic policy sessions. Other views add a session
+      # only when a bug justifies one.
       #
       # The tests are deterministic, so a failure is not retried. A failing view
       # costs one view timeout. junit is the input of the report, see "Test

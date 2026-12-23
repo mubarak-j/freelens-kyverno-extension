@@ -41,6 +41,25 @@ describe("ClusterPolicyDetails", () => {
     expect(screen.queryByTestId("generated-rules")).toBeNull();
   });
 
+  it("shows the action of the validate rules, as the list does", () => {
+    // The CRD defaults `validationFailureAction` to `Audit`, so the rule's own action has to win.
+    const policy = new ClusterPolicy({
+      apiVersion: "kyverno.io/v1",
+      kind: "ClusterPolicy",
+      metadata: { name: "require-labels", selfLink: "/apis/kyverno.io/v1/clusterpolicies/require-labels" },
+      spec: {
+        validationFailureAction: "Audit",
+        rules: [{ name: "require-labels", match: {}, validate: { failureAction: "Enforce" } }],
+      },
+    });
+
+    vi.spyOn(ClusterPolicy, "getStore").mockReturnValue({ items: [] } as never);
+
+    render(<ClusterPolicyDetails object={policy} />);
+
+    expect(screen.getByText("Action: Enforce", { normalizer: (text) => text.trim() })).toBeDefined();
+  });
+
   it("marks the generated rules as not updated on 1.20", () => {
     // The 1.20 flag comes from another policy of the store: this one still has `Ready=True`, as a failed patch of
     // `kyverno-init` leaves it.

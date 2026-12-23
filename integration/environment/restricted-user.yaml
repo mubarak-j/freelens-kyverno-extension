@@ -1,6 +1,6 @@
-# The rules of the chart's view roles for the namespaced kinds (SPEC-0001,
-# R6.8 to R6.10). The kyverno.io PolicyException is left out, as the chart
-# leaves it out (R6.12). The definitions tier has no chart, so this role
+# The rules of the chart's view roles for the namespaced kinds. The
+# kyverno.io PolicyException is left out, as the chart leaves it out. The
+# definitions tier has no chart, so this role
 # carries them. On the real tier, view carries them already.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole

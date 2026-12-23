@@ -1,0 +1,38 @@
+.list {
+  flex: 1;
+  min-height: 0;
+
+  // A cell is one line: a long value is cut, and its tooltip carries it whole.
+  :global(.TableCell) {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    &.name {
+      flex-grow: 1.5;
+    }
+
+    &.namespace {
+      flex-grow: 0.8;
+      min-width: 7.5em;
+    }
+
+    &.policies {
+      flex-grow: 2;
+    }
+
+    &.kinds {
+      flex-grow: 1;
+    }
+
+    &.flag {
+      flex-grow: 0.6;
+      min-width: 7em;
+    }
+
+    &.age {
+      flex-grow: 0.4;
+      min-width: 4.5em;
+    }
+  }
+}

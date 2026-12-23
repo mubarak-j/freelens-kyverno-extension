@@ -3,10 +3,10 @@
  * Licensed under MIT License. See LICENSE in root directory for more information.
  */
 
-// The views of SPEC-0002 on the definitions tier, in two phases. In phase 1.19
+// The classic policy views on the definitions tier, in two phases. In phase 1.19
 // the fixtures carry the status that Kyverno 1.19 writes. In phase 1.20 the
 // session marks them `Unsupported`, as Kyverno 1.20 does, except one that
-// keeps `Ready=True`, as a failed patch leaves it (SPEC-0001, R2.25). The
+// keeps `Ready=True`, as a failed patch leaves it. The
 // session records every object of both kinds before and after it drives the
 // views, and only its own writes may differ.
 
@@ -230,7 +230,7 @@ describe.skipIf(kindClusterName !== "kyverno-definitions" || !(await appReady({ 
       await selectAllNamespaces(frame);
       await openExtensionPage(frame, "clusterpolicies");
 
-      const message = frame.getByTestId("classic-policies-message");
+      const message = frame.getByTestId("page-message");
 
       await message.waitFor(viewTimeout);
       expect(await message.textContent()).toContain("You cannot list Cluster Policies.");
@@ -239,7 +239,7 @@ describe.skipIf(kindClusterName !== "kyverno-definitions" || !(await appReady({ 
       await expectCells(frame, "classic-team-a", "Ready");
       await expectCells(frame, "classic-team-b", "Not ready");
       expect(await row(frame, "classic-team-c").count()).toBe(0);
-      expect(await frame.getByTestId("classic-policies-partial").count()).toBe(0);
+      expect(await frame.getByTestId("page-partial").count()).toBe(0);
 
       await disconnectKindCluster(session, { restricted: true });
     });

@@ -80,6 +80,9 @@ metadata:
 spec:
   validationActions:
   - Deny
+  failurePolicy: Ignore
+  matchImageReferences:
+  - glob: registry.k8s.io/*
   evaluation:
     background:
       enabled: true

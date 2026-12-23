@@ -85,6 +85,8 @@ const text =
 // As in the host, a cell belongs to the header entry of the same index, and `data-column` names it.
 function KubeObjectListLayout(props: {
   isReady?: boolean;
+  // The host shows `items` when it gets them, and the items of the store otherwise.
+  items?: unknown[];
   store: { items: unknown[] };
   renderTableHeader: ({ title: string } | undefined)[];
   renderTableContents: (item: unknown) => ReactNode[];
@@ -97,7 +99,7 @@ function KubeObjectListLayout(props: {
     "div",
     { "data-testid": "list" },
     createElement("div", null, ...props.renderTableHeader.flatMap((header) => header?.title ?? [])),
-    ...props.store.items.map((item, index) =>
+    ...(props.items ?? props.store.items).map((item, index) =>
       createElement(
         "div",
         { key: index, "data-testid": "row" },

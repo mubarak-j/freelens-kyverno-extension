@@ -116,7 +116,7 @@ kube_restricted() {
 
 # Whether a list request of the restricted user is refused with 403. The
 # checks send the request itself: an access review overstates the access to a
-# cluster-scoped kind, also through the namespace of the context (SPEC-0001, A3).
+# cluster-scoped kind, also through the namespace of the context.
 restricted_list_denied() {
   local output
   if output="$(kube_restricted get --raw "$1" 2>&1)"; then

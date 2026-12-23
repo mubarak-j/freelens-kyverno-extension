@@ -4,7 +4,7 @@ The patterns of the extension's code, moved from `AGENTS.md`. Read the section t
 
 ## CRD KubeObject Pattern
 
-The models of Kyverno come with their specs. `ClusterPolicy` and `Policy` at `kyverno.io/v1` are modeled (SPEC-0002). This section gives the pattern that every model follows.
+`ClusterPolicy` and `Policy` at `kyverno.io/v1` are modeled. This section gives the pattern that every model follows.
 
 A model is a subclass of `Renderer.K8sApi.LensExtensionKubeObject`, one file per kind and API version: `src/renderer/api/<kind>/<kind>-<version>.ts`.
 
@@ -48,11 +48,11 @@ export class MyKindApi extends Renderer.K8sApi.KubeApi<MyKind> {}
 export class MyKindStore extends Renderer.K8sApi.KubeObjectStore<MyKind, MyKindApi> {}
 ```
 
-The file also exports a `KubeApi` and a `KubeObjectStore` subclass. The list page uses the `KubeApi` type for `KubeObjectListLayout`. Neither class is instantiated: the store comes from the host, through `MyKind.getStore()`. The one exception is the access probe of a page (SPEC-0002). It creates the `KubeApi` subclass with `autoRegister: false`, so the host does not register it in place of its own API for the kind (`src/renderer/pages/classic-policies.tsx`).
+The file also exports a `KubeApi` and a `KubeObjectStore` subclass. The list page uses the `KubeApi` type for `KubeObjectListLayout`. Neither class is instantiated: the store comes from the host, through `MyKind.getStore()`. The one exception is the access probe of a page. It creates the `KubeApi` subclass with `autoRegister: false`, so the host does not register it in place of its own API for the kind (`src/renderer/components/list-page.tsx`, with the `createProbeApi` of each page).
 
 `src/renderer/index.tsx` registers the details panel of each version in `kubeObjectDetailItems` with `Renderer.K8sApi.detailsFor`. It registers each menu item in `kubeObjectMenuItems` with `Renderer.K8sApi.menuItemFor`. Both helpers take `kind` and `crd.apiVersions` from the model class. Pages go into `clusterPages` and `clusterPageMenus`.
 
-If a kind is served in more than one API version, one page shows the newest version that the cluster serves. The template makes such a page with `createAvailableVersionPage`. This repository removed it with the example feature. The first spec that needs it brings it back from the template.
+If a kind is served in more than one API version, one page shows the newest version that the cluster serves. The template makes such a page with `createAvailableVersionPage`. This repository removed it with the example feature. The first feature that needs it brings it back from the template.
 
 `customResources` lists the model classes of the kinds that have a page. The host reads the group and plural from the `crd` of each class. While the extension is enabled, the host leaves the resource out of the Custom Resources tree of the cluster sidebar. Otherwise the resource is listed a second time next to the page of the extension. The definition stays in the Definitions list. The host's own list and details stay reachable by URL and from the command palette. If the extension only decorates a model, with a details panel or a menu item and no page, the model stays out of the field. Registered there, it leaves the tree with nothing in its place. The host rejects an entry it cannot read: no `kind`, no `crd` or `apiBase`, or a core-group resource. Then it logs an error, and the resource stays in the tree (contract C6 of `api.md`).
 
@@ -60,9 +60,9 @@ A component that chooses a version through `getStore()` is an `observer`. `getSt
 
 ### Adding an API
 
-A new kind, or a new version of a kind, takes the same set of files, one per version. Its spec comes first. The steps, in order:
+A new kind, or a new version of a kind, takes the same set of files, one per version. The steps, in order:
 
-1. **The types.** They follow the API of the controller that serves the resource, read from its sources at the release that the spec records. Never write them from memory. If the controller is written with kubebuilder, read the Go types. Otherwise read the `openAPIV3Schema` of the CRD.
+1. **The types.** They follow the API of the controller that serves the resource, read from its sources at the releases that the test clusters run (`scripts/e2e/versions.yaml`). Never write them from memory. If the controller is written with kubebuilder, read the Go types. Otherwise read the `openAPIV3Schema` of the CRD.
    - Every Go struct has a TypeScript interface of the same name, with the same fields under their `json` names.
    - If the CRD does not require a field, the field is optional in the interface. `controller-gen` decides that from the markers, not from the `json` tag. `+required` (or `+kubebuilder:validation:Required`) makes the field required. `+optional` (or `+kubebuilder:validation:Optional`) makes it optional, whatever the tag says. A field without a marker is optional with `omitempty` and required without it. The exception is a package that sets `+kubebuilder:validation:Optional`, which makes every such field optional. Current API conventions pair `+required` with `omitempty`, so `omitempty` alone does not make a field optional. If the types come from the `openAPIV3Schema`, a field is required when it is in the `required` list of its object. The generated CRD settles any doubt.
    - The API server validates every object against the CRD, so a required field is present. The one exception is a field that a newer CRD made required, on an object stored before. If such a field is missing, a list column or details panel shows `-`, and the type does not allow for it.
@@ -72,10 +72,10 @@ A new kind, or a new version of a kind, takes the same set of files, one per ver
 2. **The model**, `src/renderer/api/<kind>/<kind>-<version>.ts`, as in "CRD KubeObject Pattern": the class with the `static readonly` metadata, the `declare kind` and `declare apiVersion` literals, `static` helpers for the per-object logic, and the `KubeApi` and `KubeObjectStore` subclasses. `apiBase`, `crd.apiVersions` and `declare apiVersion` name the group and version. `crd` names the plural, singular and short names of the CRD.
 3. **The list page** per version in `src/renderer/pages/`, registered once per kind in `clusterPages` and `clusterPageMenus`. If the kind has more than one version, one page picks the newest served version, as above.
 4. **The details panel** per version in `src/renderer/details/`, registered in `kubeObjectDetailItems` with `Renderer.K8sApi.detailsFor` and the model class of the version.
-5. **Menu items** per version in `src/renderer/menus/`, registered in `kubeObjectMenuItems` with `Renderer.K8sApi.menuItemFor` and the model class of the version. Add only what the resource supports and what an approved spec allows (see "Safety rules").
+5. **Menu items** per version in `src/renderer/menus/`, registered in `kubeObjectMenuItems` with `Renderer.K8sApi.menuItemFor` and the model class of the version. Add only what the resource supports. A write needs an explicit go from the maintainer (see "Safety rules").
 6. **`customResources`**: the model class of every version that has a page.
 7. **Tests** for the static helpers, next to the model, and for any logic in the page or panel. If a test reaches a member of the host, that member goes into the stub, as small as the test needs.
-8. **`examples/<version>/`**: the CRD and a synthetic test object, applied with `kubectl apply -k`. Add a row per version to the resource table of `README.md`.
+8. **`examples/environment/`**: synthetic test objects of the kind, applied with `kubectl apply -k`. The CRDs come from the official chart, never as a copy. Update the Supported APIs, Permissions, Features and Limits sections of `README.md`.
 
 Then test the result in Freelens dev ("Checking the Extension in Freelens Dev"). The page lists the test object, and the details show every field. The menu items work, and the resource is gone from the Custom Resources tree.
 

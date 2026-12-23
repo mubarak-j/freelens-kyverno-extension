@@ -3,7 +3,7 @@
  * Licensed under MIT License. See LICENSE in root directory for more information.
  */
 
-// The views of SPEC-0002 with the real project, on the kind cluster
+// The classic policy views with the real project, on the kind cluster
 // "kyverno". For each classic policy of examples/environment, the State and
 // Message cells match the Ready condition that kubectl reads. In CI the
 // cluster runs Kyverno 1.20.0. With `pnpm e2e:cluster:up --no-upgrade` it

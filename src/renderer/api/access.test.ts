@@ -5,7 +5,7 @@ const signal = new AbortController().signal;
 
 const rejected = (reason: unknown): PromiseRejectedResult => ({ status: "rejected", reason });
 
-// The shapes a failed request rejects with (SPEC-0002, F3): the Kubernetes `Status` of a 403 on a GET, and an error
+// The shapes a failed request rejects with: the Kubernetes `Status` of a 403 on a GET, and an error
 // with a public `code`, as `JsonApiErrorParsed` has.
 const status = (code: number, message = "denied") => ({
   kind: "Status",

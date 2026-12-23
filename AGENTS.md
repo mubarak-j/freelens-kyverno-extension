@@ -92,6 +92,7 @@ pnpm e2e:cluster:up        # kind cluster "kyverno": Kyverno 1.19.2, examples/en
 pnpm e2e:cluster:up --no-upgrade  # The same, staying on Kyverno 1.19.2
 pnpm e2e:cluster:down      # Delete the cluster "kyverno", and nothing else
 pnpm e2e:cluster:down --definitions  # Delete the cluster "kyverno-definitions", and nothing else
+pnpm e2e:seed:reports      # 5,000 synthetic PolicyReports in scale-01 to scale-10 of "kyverno" (--count N, --delete)
 
 # Pack and clean
 pnpm pack:dev             # Bump prerelease version, build, and create .tgz for install in Freelens app

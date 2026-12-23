@@ -59,6 +59,7 @@ The pitfalls to check while you build a feature. Each one cost time once. If a n
 - The host wraps each registered page in `observer`, and rejects a page that already is one. The error skips every route of the extension, so no sidebar entry opens a page. Keep the registered `Page` a plain function, with the observers inside it.
 - In a list of the host, the middle of a row can be the link of the Namespace column. A click there sets the namespace filter and opens no details, so a check over CDP clicks the name cell.
 - If the root window shows a cluster, its URL holds the ID of the cluster too. So a check over CDP finds the cluster frame by its host name, `<clusterId>.renderer.freelens.app`.
+- After a restart, the host selects the namespace `default` again, not all namespaces. A measure in a fresh profile sets `selected_namespaces` to `[]` in `lens-local-storage/<clusterId>.json` before the start.
 - A list that passes `items` of two stores gets the item count of its main store only. The header hook `customizeHeader` of the page runs after the host's own hook, which wraps the count in a fragment with the load errors.
 
 ## After each release

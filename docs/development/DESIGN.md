@@ -99,4 +99,4 @@ A refusal is never shown as an empty list. If a page lists two kinds, each kind 
 - The Policy section reads the report once, when the details open. A result that Kyverno writes later shows after the details open again. One request per open costs less than a watch of every report in the namespace.
 - The overview leaves out the results of a resource that a controller owns. It reads the owners of Pods, ReplicaSets and Jobs only, the kinds that autogen makes a controller own. An owned object of another kind, or of a kind that the user cannot list, counts as top-level.
 - The overview keeps the cluster-scoped reports under a namespace filter, as the Policy Reports page does.
-- The overview loads every report, Pod, ReplicaSet and Job of the selected namespaces, and computes on each render. Its cost with 5,000 reports is the next item of the roadmap.
+- The overview loads every report, Pod, ReplicaSet and Job of the selected namespaces, and computes on each render. With 5,000 reports, it stays far under the limits of 3 seconds and 200 MB, so it has no paging. `TESTING.md` has the numbers.

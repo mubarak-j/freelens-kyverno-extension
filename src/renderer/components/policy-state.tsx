@@ -1,6 +1,7 @@
 import styles from "./policy-state.module.scss";
 
 import type { ClassicPolicyState } from "../api/classic-policy";
+import type { ImagePolicyState } from "../api/image-policy";
 
 // The token of each state, as DESIGN.md records it. The word carries the meaning without the color.
 const markClassNames: Record<ClassicPolicyState, string> = {
@@ -10,7 +11,7 @@ const markClassNames: Record<ClassicPolicyState, string> = {
   Unknown: styles.unknown,
 };
 
-export function PolicyState({ state }: { state: ClassicPolicyState }) {
+export function PolicyState({ state }: { state: ClassicPolicyState | ImagePolicyState }) {
   return (
     <span className={styles.state} data-testid="policy-state">
       <span className={`${styles.mark} ${markClassNames[state]}`} aria-hidden="true" />

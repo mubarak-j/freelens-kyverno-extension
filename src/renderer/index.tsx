@@ -41,6 +41,7 @@ export default class KyvernoRenderer extends Renderer.LensExtension {
   // their siblings.
   clusterPageMenus = [
     { id: "kyverno", title: "Kyverno", target: { pageId: "kyverno" }, components: { Icon: KyvernoIcon } },
+    { id: "overview", parentId: "kyverno", title: "Overview", target: { pageId: "kyverno" }, components: {} },
     {
       id: "clusterpolicies",
       parentId: "kyverno",

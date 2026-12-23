@@ -9,9 +9,9 @@ The npm package is `@mubarak-j/freelens-kyverno-extension`.
 
 ## Overview
 
-This extension for the [Freelens](https://freelens.app) application shows the policies of [Kyverno](https://kyverno.io) in Freelens. Version 0.1 shows the classic policies, `ClusterPolicy` and `Policy`, in lists and details panels, with the state of each policy. The root entry "Kyverno" of the cluster sidebar opens them. The extension only reads from the cluster.
+This extension for the [Freelens](https://freelens.app) application shows the policies of [Kyverno](https://kyverno.io) in Freelens. It shows the classic policies `ClusterPolicy` and `Policy`, the `kyverno.io` policy exceptions and the image validating policies, in lists and details panels. The root entry "Kyverno" of the cluster sidebar opens them. The extension only reads from the cluster.
 
-Later 0.x releases add the image validating policies, the policy exceptions, the policy reports and the compliance of the cluster.
+Later 0.x releases add the policy reports and the compliance of the cluster.
 
 ![The Cluster Policies list: the action, the flags, the rule count, the state and the message of each policy, one of them not ready, dark theme](docs/screenshots/cluster-policies-dark.png)
 
@@ -26,11 +26,13 @@ Later 0.x releases add the image validating policies, the policy exceptions, the
 
 ## Supported APIs
 
-| Kind              | API version     | Page                        |
-| ----------------- | --------------- | --------------------------- |
-| `ClusterPolicy`   | `kyverno.io/v1` | Kyverno > Cluster Policies  |
-| `Policy`          | `kyverno.io/v1` | Kyverno > Policies          |
-| `PolicyException` | `kyverno.io/v2` | Kyverno > Policy Exceptions |
+| Kind                              | API version              | Page                                           |
+| --------------------------------- | ------------------------ | ---------------------------------------------- |
+| `ClusterPolicy`                   | `kyverno.io/v1`          | Kyverno > Cluster Policies                     |
+| `Policy`                          | `kyverno.io/v1`          | Kyverno > Policies                             |
+| `PolicyException`                 | `kyverno.io/v2`          | Kyverno > Policy Exceptions                    |
+| `ImageValidatingPolicy`           | `policies.kyverno.io/v1` | Kyverno > Image Validating Policies            |
+| `NamespacedImageValidatingPolicy` | `policies.kyverno.io/v1` | Kyverno > Namespaced Image Validating Policies |
 
 While the extension is enabled, these kinds are not in the Custom Resources tree of the sidebar. The extension lists them under "Kyverno".
 
@@ -38,11 +40,13 @@ While the extension is enabled, these kinds are not in the Custom Resources tree
 
 The extension writes nothing to the cluster. To read the views, a user needs these permissions:
 
-| View              | Permission                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------- |
-| Cluster Policies  | `get`, `list` and `watch` on `clusterpolicies.kyverno.io` at the cluster scope        |
-| Policies          | `get`, `list` and `watch` on `policies.kyverno.io` in each namespace it shows         |
-| Policy Exceptions | `get`, `list` and `watch` on `policyexceptions.kyverno.io` in each namespace it shows |
+| View                                 | Permission                                                                                                      |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Cluster Policies                     | `get`, `list` and `watch` on `clusterpolicies.kyverno.io` at the cluster scope                                  |
+| Policies                             | `get`, `list` and `watch` on `policies.kyverno.io` in each namespace it shows                                   |
+| Policy Exceptions                    | `get`, `list` and `watch` on `policyexceptions.kyverno.io` in each namespace it shows                           |
+| Image Validating Policies            | `get`, `list` and `watch` on `imagevalidatingpolicies.policies.kyverno.io` at the cluster scope                 |
+| Namespaced Image Validating Policies | `get`, `list` and `watch` on `namespacedimagevalidatingpolicies.policies.kyverno.io` in each namespace it shows |
 
 The view role of the Kyverno chart grants no read on `policyexceptions.kyverno.io`. So most users see a refusal on the Policy Exceptions page.
 
@@ -129,13 +133,25 @@ The details panel shows:
 - The match: the kinds, namespaces and names of each `any` or `all` filter.
 - The Pod Security controls, if the exception has any.
 
+### Image Validating Policies
+
+The pages Image Validating Policies and Namespaced Image Validating Policies list the two image kinds of `policies.kyverno.io`. Each row shows the validation actions, background, admission, the number of validations, the state, the message and the age. The Namespaced page also shows the namespace.
+
+The State column shows one of three states:
+
+- `Ready`: the status says `ready: true`. If admission is on, the condition `WebhookConfigured` must also be present.
+- `Not ready`: the status says `ready: false`.
+- `Unknown`: the status has no `ready` value, or admission is on without the condition `WebhookConfigured`.
+
+The details panel shows the state, the message, the API version, the actions, the failure policy, background, admission, the image references and the kinds that Kyverno generated configurations for. It also shows the conditions, the attestors by name and type, and the validations. The keys and certificates of the attestors stay hidden.
+
 ## Limits
 
 - The extension shows only the classic policies, `ClusterPolicy` and `Policy` of `kyverno.io/v1`. Kyverno marks this API as deprecated.
 - Kyverno 1.20 and later do not enforce classic policies, and reject new or changed ones. On such a cluster, every classic policy shows `Not enforced`.
 - Kyverno 1.20 and later do not apply `kyverno.io` policy exceptions, and reject new or changed ones.
 - The extension does not show the conditions of a policy exception, only their number.
-- The extension does not show policy reports, the `policies.kyverno.io` exceptions or the other policy kinds yet.
+- The extension does not show policy reports, the `policies.kyverno.io` exceptions or the other `policies.kyverno.io` policy kinds yet.
 - The extension does not change policies. Use your own tools to create, edit or delete them.
 
 ## Build from the source

@@ -12,7 +12,7 @@ The views follow the two users of the roadmap goal:
 ## Navigation
 
 - One root entry, "Kyverno", with an original monochrome icon. It opens the page `kyverno`.
-- Its children are text only: "Cluster Policies", "Policies" and "Policy Exceptions".
+- Its children are text only: "Cluster Policies", "Policies", "Policy Exceptions", "Image Validating Policies" and "Namespaced Image Validating Policies". The two longest titles wrap in the sidebar.
 - The root opens the page `kyverno`. Until the overview exists, that page shows the Cluster Policies list. The overview then takes it.
 - Each child opens a page of its own, `clusterpolicies` and `policies`. The host shows the children as tabs on their pages.
 - If more kinds arrive, the children go into a few groups of the domain, such as policies and reports.
@@ -31,6 +31,14 @@ The classifiers are pure functions with unit tests. Each state maps to one token
 | `Unknown`      | `--colorVague`      | No `Ready` condition, or a value outside the set                   |
 
 `Not enforced` uses the token of a stopped object. The policy exists and does nothing, which is not a failure of the policy.
+
+### Image policies
+
+| State       | Token          | Meaning                                                                                |
+| ----------- | -------------- | -------------------------------------------------------------------------------------- |
+| `Ready`     | `--colorOk`    | `conditionStatus.ready` is `true`, with `WebhookConfigured` present if admission is on |
+| `Not ready` | `--colorError` | `conditionStatus.ready` is `false`                                                     |
+| `Unknown`   | `--colorVague` | No `ready` value, or admission on without `WebhookConfigured`                          |
 
 ## Deprecated forms
 

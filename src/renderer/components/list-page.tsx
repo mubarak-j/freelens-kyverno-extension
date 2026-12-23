@@ -131,7 +131,7 @@ export const ListPage = observer(
   }: {
     model: PageModel;
     createProbeApi: () => AnyApi;
-    notice: ReactNode;
+    notice?: ReactNode;
     children: (store: AnyStore, access: PageAccess) => ReactNode;
   }) => {
     const store = getStore(model);
@@ -166,9 +166,11 @@ export const ListPage = observer(
 
     return (
       <div className={styles.page}>
-        <div className={styles.notice} data-testid="page-notice">
-          {notice}
-        </div>
+        {notice && (
+          <div className={styles.notice} data-testid="page-notice">
+            {notice}
+          </div>
+        )}
         {access.state === "allowed" && access.deniedNamespaces.length > 0 && (
           <div className={styles.notice} data-testid="page-partial">
             <Icon material="lock" small />

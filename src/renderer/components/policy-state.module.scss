@@ -20,6 +20,10 @@
   background-color: var(--colorError);
 }
 
+.warn {
+  background-color: var(--colorWarning);
+}
+
 .notEnforced {
   background-color: var(--colorTerminated);
 }

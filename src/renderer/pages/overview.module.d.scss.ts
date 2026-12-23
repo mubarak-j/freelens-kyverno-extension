@@ -1,0 +1,20 @@
+declare const classNames: {
+  readonly overview: "overview";
+  readonly header: "header";
+  readonly formula: "formula";
+  readonly figures: "figures";
+  readonly figure: "figure";
+  readonly value: "value";
+  readonly label: "label";
+  readonly section: "section";
+  readonly title: "title";
+  readonly empty: "empty";
+  readonly lines: "lines";
+  readonly dimmed: "dimmed";
+  readonly table: "table";
+  readonly name: "name";
+  readonly count: "count";
+  readonly message: "message";
+  readonly more: "more";
+};
+export = classNames;

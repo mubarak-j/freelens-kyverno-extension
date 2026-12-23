@@ -28,14 +28,12 @@ const eventModel: PageModel = {
   getStore: () => eventStore as never,
 };
 
-const kinds: PageKind[] = [
-  {
-    model: eventModel,
-    createProbeApi: () => eventApi as unknown as Renderer.K8sApi.KubeApi<Renderer.K8sApi.KubeObject>,
-  },
-];
+export const eventKind: PageKind = {
+  model: eventModel,
+  createProbeApi: () => eventApi as unknown as Renderer.K8sApi.KubeApi<Renderer.K8sApi.KubeObject>,
+};
 
-const resourceOf = (event: KubeEvent) => (event.related ? `${event.related.kind} ${event.related.name}` : "");
+export const resourceOf = (event: KubeEvent) => (event.related ? `${event.related.kind} ${event.related.name}` : "");
 const timeOf = (event: KubeEvent) => Date.parse(getBlockedTime(event) ?? "") || 0;
 
 // An observer: it reads the items of the store itself.
@@ -106,7 +104,7 @@ const BlockedRequestsList = observer(({ store, isReady }: { store: EventStore; i
 
 // The host wraps a registered page in `observer` itself, and rejects a page that already is one.
 export const BlockedRequestsPage = () => (
-  <ListPage kinds={kinds} notice={<span>{BLOCKED_NOTICE}</span>}>
+  <ListPage kinds={[eventKind]} notice={<span>{BLOCKED_NOTICE}</span>}>
     {([store]: AnyStore[], isReady) => <BlockedRequestsList store={store as unknown as EventStore} isReady={isReady} />}
   </ListPage>
 );

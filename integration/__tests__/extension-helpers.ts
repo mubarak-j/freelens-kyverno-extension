@@ -710,6 +710,7 @@ async function clickSidebarItem(frame: Frame, testId: string) {
 async function selectTestNamespace(frame: Frame) {
   await frame.waitForSelector(`[data-testid="${pageLinkTestId}"]`, viewTimeout);
   await clickSidebarItem(frame, pageLinkTestId);
+  await openExtensionPage(frame, "clusterpolicies");
 
   const label = frame.locator(".NamespaceSelect").getByText(`Namespace: ${testNamespace}`, { exact: true });
   const namespaceSelect = await frame.waitForSelector(".NamespaceSelect", viewTimeout);
@@ -775,6 +776,8 @@ export async function closeDetails(frame: Frame) {
 export async function openListPage(frame: Frame): Promise<Locator> {
   await frame.waitForSelector(`[data-testid="${pageLinkTestId}"]`, viewTimeout);
   await clickSidebarItem(frame, pageLinkTestId);
+  // The root entry opens the overview. The test objects are cluster policies.
+  await openExtensionPage(frame, "clusterpolicies");
   await closeDetails(frame);
 
   const row = frame

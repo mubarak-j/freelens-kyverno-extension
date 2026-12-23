@@ -80,7 +80,21 @@ class KubeEvent {
 }
 
 const eventApi = new KubeApi({});
-const eventStore = { items: [] as unknown[], contextItems: [] as unknown[] };
+
+// A store of the host that a view loads and watches itself. A test sets its items.
+const hostStore = (apiBase: string) => ({
+  api: { apiBase },
+  items: [] as unknown[],
+  contextItems: [] as unknown[],
+  loadAll: () => Promise.resolve([]),
+  subscribe: () => () => undefined,
+});
+
+const eventStore = hostStore("/api/v1/events");
+const podsStore = hostStore("/api/v1/pods");
+const replicaSetStore = hostStore("/apis/apps/v1/replicasets");
+const jobStore = hostStore("/apis/batch/v1/jobs");
+const namespaceStore = { contextNamespaces: [] as string[] };
 
 type Props = { children?: ReactNode; [key: string]: unknown };
 
@@ -130,6 +144,10 @@ export const Renderer = {
     KubeEvent,
     eventApi,
     eventStore,
+    jobStore,
+    namespaceStore,
+    podsStore,
+    replicaSetStore,
     getStatusCode,
   },
   Component: {
@@ -141,6 +159,7 @@ export const Renderer = {
     KubeObjectAge: () => "age",
     KubeObjectListLayout,
     LinkToNamespace: ({ namespace }: { namespace?: string }) => namespace,
+    NamespaceSelectFilter: () => null,
     LinkToObject: ({ objectRef }: { objectRef?: { name: string } }) => objectRef?.name,
     ReactiveDuration: ({ timestamp }: { timestamp?: string }) => timestamp,
     Spinner: () => createElement("div", { "data-testid": "spinner" }),

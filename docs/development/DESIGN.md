@@ -11,10 +11,9 @@ The views follow the two users of the roadmap goal:
 
 ## Navigation
 
-- One root entry, "Kyverno", with an original monochrome icon. It opens the page `kyverno`.
+- One root entry, "Kyverno", with an original monochrome icon. It opens the page `kyverno`, the overview.
 - Its children are text only: "Cluster Policies", "Policies", "Policy Exceptions", "Image Validating Policies", "Policy Reports" and "Blocked Requests".
 - A cluster-scoped kind and its namespaced twin share one page, for the `policies.kyverno.io` kinds and for the reports. The cluster-scoped objects come first, with the label `Cluster` in the Namespace column. A namespace filter narrows only the namespaced objects, because a cluster-scoped policy applies in every namespace. The header counts the rows of both kinds.
-- The root opens the page `kyverno`. Until the overview exists, that page shows the Cluster Policies list. The overview then takes it.
 - Each child opens a page of its own, `clusterpolicies` and `policies`. The host shows the children as tabs on their pages.
 - If more kinds arrive, the children go into a few groups of the domain, such as policies and reports.
 
@@ -25,6 +24,15 @@ The details of a Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and Cr
 - If no report exists, the section says that no Kyverno policy reported a result for the resource.
 - If the user cannot list the reports in the namespace, the section names the permission.
 - If the cluster does not serve `wgpolicyk8s.io/v1alpha2`, the section is hidden, because Kyverno is not installed.
+
+## Overview
+
+The page `kyverno` shows the compliance of the namespaces that the filter selects, as `ARCHITECTURE.md`, "Compliance rate", defines it. A line under the title explains the formula.
+
+- Seven figures: the rate, the five counts and the resources with at least one `fail` or `warn` result.
+- The policies and the namespaces, each in a table with its rate and four counts, the most failures first. The cluster-scoped resources have the row `Cluster`.
+- The five newest blocked requests, and a link to the page Blocked Requests.
+- If the user cannot list a kind, a line names it, as on the list pages.
 
 ## Blocked requests
 
@@ -88,4 +96,6 @@ A refusal is never shown as an empty list. If a page lists two kinds, each kind 
 - The check of the `openreports.io` group sends two list requests. On a cluster without that group, both answer `404`, and Chromium logs each one as a console error.
 - The namespace filter of the host decides which events the page loads. It filters by the namespace of the event, while the Namespace column shows the namespace of the resource. So a filter without `default` hides the blocked requests of cluster-scoped policies, also for a resource in a selected namespace. The line above the list names `default`.
 - The Policy section reads the report once, when the details open. A result that Kyverno writes later shows after the details open again. One request per open costs less than a watch of every report in the namespace.
-- The root entry and the child "Cluster Policies" open the same list until the overview exists. The overview then takes the root page.
+- The overview leaves out the results of a resource that a controller owns. It reads the owners of Pods, ReplicaSets and Jobs only, the kinds that autogen makes a controller own. An owned object of another kind, or of a kind that the user cannot list, counts as top-level.
+- The overview keeps the cluster-scoped reports under a namespace filter, as the Policy Reports page does.
+- The overview loads every report, Pod, ReplicaSet and Job of the selected namespaces, and computes on each render. Its cost with 5,000 reports is the next item of the roadmap.

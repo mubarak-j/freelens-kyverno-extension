@@ -1,0 +1,96 @@
+.overview {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--padding) calc(var(--padding) * 2);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--padding);
+
+  h5 {
+    font-size: 1.2em;
+  }
+}
+
+.formula {
+  margin: var(--padding) 0 calc(var(--padding) * 2);
+  color: var(--textColorDimmed);
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--padding) * 2);
+  margin-bottom: calc(var(--padding) * 3);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  min-width: 7em;
+  padding: var(--padding) calc(var(--padding) * 1.5);
+  background: var(--contentColor);
+  border-radius: var(--border-radius);
+}
+
+.value {
+  font-size: 1.6em;
+  color: var(--textColorAccent);
+}
+
+.label {
+  color: var(--textColorDimmed);
+}
+
+.section {
+  margin-bottom: calc(var(--padding) * 3);
+}
+
+.title {
+  margin-bottom: var(--padding);
+  font-weight: bold;
+}
+
+.empty {
+  color: var(--textColorDimmed);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.dimmed {
+  color: var(--textColorDimmed);
+}
+
+// The cells break between words, and the name and the message get the most room.
+.table :global(.TableCell) {
+  word-break: normal;
+  overflow-wrap: anywhere;
+
+  &.name {
+    flex-grow: 2;
+  }
+
+  &.count {
+    flex-grow: 0.6;
+  }
+
+  &.message {
+    flex-grow: 3;
+  }
+}
+
+.more {
+  margin-top: var(--padding);
+  padding: 0;
+  color: var(--primary);
+  cursor: pointer;
+  background: none;
+  border: none;
+}

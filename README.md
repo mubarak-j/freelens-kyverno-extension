@@ -11,7 +11,7 @@ The npm package is `@mubarak-j/freelens-kyverno-extension`.
 
 This extension for the [Freelens](https://freelens.app) application shows the policies of [Kyverno](https://kyverno.io) in Freelens. It shows the classic policies `ClusterPolicy` and `Policy`, the `kyverno.io` policy exceptions and the image validating policies, in lists and details panels. The root entry "Kyverno" of the cluster sidebar opens them. The extension only reads from the cluster.
 
-Later 0.x releases add the policy reports and the compliance of the cluster.
+It also shows the policy reports, and the results of a workload in a "Policy" section of its details panel. Later 0.x releases add the compliance of the cluster.
 
 ![The Cluster Policies list: the action, the flags, the rule count, the state and the message of each policy, one of them not ready, dark theme](docs/screenshots/cluster-policies-dark.png)
 
@@ -49,6 +49,7 @@ The extension writes nothing to the cluster. To read the views, a user needs the
 | Policy Exceptions         | `get`, `list` and `watch` on `policyexceptions.kyverno.io` in each namespace it shows                                                                                                      |
 | Image Validating Policies | `get`, `list` and `watch` on `imagevalidatingpolicies.policies.kyverno.io` at the cluster scope, and on `namespacedimagevalidatingpolicies.policies.kyverno.io` in each namespace it shows |
 | Policy Reports            | `get`, `list` and `watch` on `clusterpolicyreports.wgpolicyk8s.io` at the cluster scope, and on `policyreports.wgpolicyk8s.io` in each namespace it shows                                  |
+| Policy section            | `list` on `policyreports.wgpolicyk8s.io` in the namespace of the resource                                                                                                                  |
 
 The Policy Reports page also sends one list request for `reports.openreports.io` and one for `clusterreports.openreports.io`. If either one is denied, the page shows no notice about them.
 
@@ -174,6 +175,12 @@ A result does not say whether its policy audits or enforces. If a policy blocked
 
 Kyverno can write its reports in the `openreports.io` group in place of `wgpolicyk8s.io`. If the cluster holds such a report, the page shows a notice above the list.
 
+### Policy section
+
+The details panels of a Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and CronJob get a section "Policy". It shows the report of that resource: a link to the report, the summary and the table of results. If Kyverno writes autogen rules, a Deployment, its ReplicaSet and its Pods each have their own report.
+
+If no policy reported a result for the resource, the section says so. If you cannot list the reports in the namespace, the section names the permission. If the cluster does not serve the reports, the section is hidden.
+
 ## Limits
 
 - The extension shows only the classic policies, `ClusterPolicy` and `Policy` of `kyverno.io/v1`. Kyverno marks this API as deprecated.
@@ -182,6 +189,7 @@ Kyverno can write its reports in the `openreports.io` group in place of `wgpolic
 - The extension does not show the conditions of a policy exception, only their number.
 - The extension does not show the reports of the `openreports.io` group, the `policies.kyverno.io` exceptions or the other `policies.kyverno.io` policy kinds yet.
 - On Kyverno 1.20 and later, the reports hold no results of classic policies.
+- The Policy section reads the report when the details panel opens. To see later results, open the panel again.
 - The extension does not change policies. Use your own tools to create, edit or delete them.
 
 ## Build from the source

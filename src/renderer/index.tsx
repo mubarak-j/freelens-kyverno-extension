@@ -15,11 +15,14 @@ import { ClusterPolicyDetails, PolicyDetails } from "./details/classic-policy-de
 import { ImageValidatingPolicyDetails, NamespacedImageValidatingPolicyDetails } from "./details/image-policy-details";
 import { PolicyExceptionDetails } from "./details/policy-exception-details";
 import { ClusterPolicyReportDetails, PolicyReportDetails } from "./details/policy-report-details";
+import { WorkloadPolicyDetails } from "./details/workload-policy-details";
 import { KyvernoIcon } from "./icons/kyverno";
 import { ClusterPoliciesPage, PoliciesPage } from "./pages/classic-policies";
 import { ImageValidatingPoliciesPage } from "./pages/image-policies";
 import { PolicyExceptionsPage } from "./pages/policy-exceptions";
 import { PolicyReportsPage } from "./pages/policy-reports";
+
+const { CronJob, DaemonSet, Deployment, Job, Pod, ReplicaSet, StatefulSet } = Renderer.K8sApi;
 
 export default class KyvernoRenderer extends Renderer.LensExtension {
   clusterPages = [
@@ -78,6 +81,10 @@ export default class KyvernoRenderer extends Renderer.LensExtension {
     }),
     Renderer.K8sApi.detailsFor(PolicyReport, { priority: 10, Details: PolicyReportDetails }),
     Renderer.K8sApi.detailsFor(ClusterPolicyReport, { priority: 10, Details: ClusterPolicyReportDetails }),
+    // The Policy section, after the details of the host and before the events of the object.
+    ...[Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job, CronJob].map((kind) =>
+      Renderer.K8sApi.detailsFor(kind, { priority: 10, Details: WorkloadPolicyDetails }),
+    ),
   ];
 
   customResources = [

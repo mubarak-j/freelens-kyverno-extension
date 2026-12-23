@@ -163,7 +163,7 @@ The host already shows the metadata, then its generic item, then the events (P6.
    - For a restricted user, the host shows this message only on hover (P6.6), so the item shows it in full.
    - For any other user, it repeats a value of the generic item, which the extension cannot hide (R7.13). `DESIGN.md` declares this as a deviation.
 2. The API, `kyverno.io/v1`, with the deprecation label (A5).
-3. The settings: the action of the policy, its overrides per namespace, background and admission.
+3. The settings: the action of the policy as the Action column reads it, its overrides per namespace, background and admission.
 4. The rules table, a nested table of the host: Name, Type, Action and Kinds. The action of a validate rule shows its overrides too. A `verifyImages` rule shows the action of each entry. A rule of another type shows `N/A`.
 5. The generated rules: the names in `status.autogen.rules`. An empty list hides the section. If the 1.20 flag is true, the section says that Kyverno 1.19 wrote these rules and no longer updates them (R2.38).
 
@@ -219,7 +219,7 @@ Unit, `src/renderer/api/access.test.ts`:
 Unit, `src/renderer/pages/classic-policies.test.tsx` and `src/renderer/details/classic-policy-details.test.tsx`, on the stub:
 
 - `shows the notice on an empty list`, `shows N/A for a policy without a message`, `shows the restricted state`, `shows the partial state with the denied namespaces`, `shows the not installed state`, `shows the failed state with its message`.
-- `hides the generated rules section without generated rules`, `marks the generated rules as not updated on 1.20`.
+- `hides the generated rules section without generated rules`, `shows the action of the validate rules, as the list does`, `marks the generated rules as not updated on 1.20`.
 - `keeps every cell to one line`, a test of the stylesheet.
 
 In Freelens, on the definitions tier, `integration/__tests__/classic-policies.tests.ts`. The session runs in two phases. It records each of its own writes by the version in the answer of the server.
@@ -255,3 +255,4 @@ Manual verification: none beyond the checks of the pull request in the three the
 - 2026-12-22, decision of the agent: the views call the pure functions of `classic-policy.ts` with the object, and the models have no `static` helpers. A helper would only pass the object on.
 - 2026-12-22, decision of the agent: until the host registers the API of a kind, a page shows the spinner of the host. In that time, only a `404` of the probe counts, and the page then shows Not installed. The Policies page needs the store to know which namespaces the host lists (R7.39).
 - The maintainer approved the narrowing of A7. So the implementation updates `ARCHITECTURE.md`, which states A7 without the narrowing.
+- 2026-12-23, fix after the review of the marketplace entry: the item Action of the details read `spec.validationFailureAction` alone. The CRD defaults that field to `Audit`. So a policy whose rules set `failureAction: Enforce` showed `Enforce` in the list and `Audit` in the details. The details now read the action as the Action column does.

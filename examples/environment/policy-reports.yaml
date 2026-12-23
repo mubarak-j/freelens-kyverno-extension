@@ -1,0 +1,71 @@
+# Synthetic reports. Kyverno writes the real ones itself, but on 1.20 only for
+# image policies on namespaced workloads. These reports cover the other kinds,
+# results and sources. They have no label managed-by, so Kyverno leaves them alone.
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: ClusterPolicyReport
+metadata:
+  name: synthetic-namespace-probe-audit
+scope:
+  apiVersion: v1
+  kind: Namespace
+  name: probe-audit
+summary: {pass: 1, fail: 1, warn: 0, error: 0, skip: 0}
+results:
+- source: kyverno
+  policy: synthetic-require-labels
+  rule: check-team-label
+  result: fail
+  scored: true
+  severity: medium
+  category: Best Practices
+  message: The label team is required.
+  properties: {process: background scan}
+  timestamp: {seconds: 1798000000, nanos: 0}
+- source: KyvernoValidatingPolicy
+  policy: synthetic-namespace-quota
+  rule: validation
+  result: pass
+  scored: true
+  properties: {process: background scan}
+  timestamp: {seconds: 1798000000, nanos: 500000000}
+---
+apiVersion: wgpolicyk8s.io/v1alpha2
+kind: PolicyReport
+metadata:
+  name: synthetic-deployment-audit-passes
+  namespace: probe-audit
+scope:
+  apiVersion: apps/v1
+  kind: Deployment
+  name: audit-passes
+  namespace: probe-audit
+summary: {pass: 1, fail: 0, warn: 1, error: 1, skip: 1}
+results:
+- source: kyverno
+  policy: probe-audit/synthetic-pod-limits
+  rule: autogen-check-limits
+  result: warn
+  severity: low
+  message: The container pause has no memory limit.
+  properties: {process: admission review}
+  timestamp: {seconds: 1798000000, nanos: 0}
+- source: KyvernoImageValidatingPolicy
+  policy: probe-audit/synthetic-signed-images
+  rule: exception
+  result: skip
+  message: 'rule is skipped due to policy exception: probe-audit/synthetic-exception'
+  properties: {process: background scan, exceptions: synthetic-exception}
+  timestamp: {seconds: 1798000000, nanos: 0}
+- source: ValidatingAdmissionPolicy
+  policy: synthetic-replica-limit
+  result: pass
+  properties: {process: background scan, binding: synthetic-replica-limit-binding}
+  timestamp: {seconds: 1798000000, nanos: 0}
+- source: KyvernoValidatingPolicy
+  policy: synthetic-broken-expression
+  rule: validation
+  result: error
+  severity: critical
+  message: The expression failed to compile.
+  properties: {process: background scan}
+  timestamp: {seconds: 1798000000, nanos: 0}

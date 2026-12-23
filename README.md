@@ -26,13 +26,15 @@ Later 0.x releases add the policy reports and the compliance of the cluster.
 
 ## Supported APIs
 
-| Kind                              | API version              | Page                                |
-| --------------------------------- | ------------------------ | ----------------------------------- |
-| `ClusterPolicy`                   | `kyverno.io/v1`          | Kyverno > Cluster Policies          |
-| `Policy`                          | `kyverno.io/v1`          | Kyverno > Policies                  |
-| `PolicyException`                 | `kyverno.io/v2`          | Kyverno > Policy Exceptions         |
-| `ImageValidatingPolicy`           | `policies.kyverno.io/v1` | Kyverno > Image Validating Policies |
-| `NamespacedImageValidatingPolicy` | `policies.kyverno.io/v1` | Kyverno > Image Validating Policies |
+| Kind                              | API version               | Page                                |
+| --------------------------------- | ------------------------- | ----------------------------------- |
+| `ClusterPolicy`                   | `kyverno.io/v1`           | Kyverno > Cluster Policies          |
+| `Policy`                          | `kyverno.io/v1`           | Kyverno > Policies                  |
+| `PolicyException`                 | `kyverno.io/v2`           | Kyverno > Policy Exceptions         |
+| `ImageValidatingPolicy`           | `policies.kyverno.io/v1`  | Kyverno > Image Validating Policies |
+| `NamespacedImageValidatingPolicy` | `policies.kyverno.io/v1`  | Kyverno > Image Validating Policies |
+| `ClusterPolicyReport`             | `wgpolicyk8s.io/v1alpha2` | Kyverno > Policy Reports            |
+| `PolicyReport`                    | `wgpolicyk8s.io/v1alpha2` | Kyverno > Policy Reports            |
 
 While the extension is enabled, these kinds are not in the Custom Resources tree of the sidebar. The extension lists them under "Kyverno".
 
@@ -46,6 +48,9 @@ The extension writes nothing to the cluster. To read the views, a user needs the
 | Policies                  | `get`, `list` and `watch` on `policies.kyverno.io` in each namespace it shows                                                                                                              |
 | Policy Exceptions         | `get`, `list` and `watch` on `policyexceptions.kyverno.io` in each namespace it shows                                                                                                      |
 | Image Validating Policies | `get`, `list` and `watch` on `imagevalidatingpolicies.policies.kyverno.io` at the cluster scope, and on `namespacedimagevalidatingpolicies.policies.kyverno.io` in each namespace it shows |
+| Policy Reports            | `get`, `list` and `watch` on `clusterpolicyreports.wgpolicyk8s.io` at the cluster scope, and on `policyreports.wgpolicyk8s.io` in each namespace it shows                                  |
+
+The Policy Reports page also sends one list request for `reports.openreports.io` and one for `clusterreports.openreports.io`. If either one is denied, the page shows no notice about them.
 
 The view role of the Kyverno chart grants no read on `policyexceptions.kyverno.io`. So most users see a refusal on the Policy Exceptions page.
 
@@ -148,13 +153,35 @@ The State column shows one of three states:
 
 The details panel shows the state, the message, the API version, the actions, the failure policy, background, admission, the image references and the kinds that Kyverno generated configurations for. It also shows the conditions, the attestors by name and type, and the validations. The keys and certificates of the attestors stay hidden.
 
+### Policy Reports
+
+Kyverno writes one report for each resource that a policy matched. The report has the UID of its resource as its name. The page Policy Reports lists both report kinds of `wgpolicyk8s.io` in one table. The `ClusterPolicyReport` objects come first, with the label `Cluster` in the Namespace column. These are the reports of cluster-scoped resources, such as namespaces. The `PolicyReport` objects follow, with their namespace.
+
+Each row shows the kind of the resource, a link to the resource, and the number of results for each value: pass, fail, warn, error and skip. It also shows the age of the report.
+
+The details panel shows the resource, the API version and the summary. It also shows a table of the results. Each result has its value, its policy and the kind of that policy. It also has the rule, the severity, the message and the time.
+
+The value of a result has a colored mark:
+
+- `Pass`: the resource meets the policy.
+- `Fail`: the resource does not meet the policy.
+- `Warn`: the resource does not meet a policy that is not scored.
+- `Error`: Kyverno could not evaluate the policy.
+- `Skip`: Kyverno did not apply the policy, for example because of a policy exception.
+- `Unknown`: the value is missing or outside this set.
+
+A result does not say whether its policy audits or enforces. If a policy blocked a request, the resource does not exist, so it has no report.
+
+Kyverno can write its reports in the `openreports.io` group in place of `wgpolicyk8s.io`. If the cluster holds such a report, the page shows a notice above the list.
+
 ## Limits
 
 - The extension shows only the classic policies, `ClusterPolicy` and `Policy` of `kyverno.io/v1`. Kyverno marks this API as deprecated.
 - Kyverno 1.20 and later do not enforce classic policies, and reject new or changed ones. On such a cluster, every classic policy shows `Not enforced`.
 - Kyverno 1.20 and later do not apply `kyverno.io` policy exceptions, and reject new or changed ones.
 - The extension does not show the conditions of a policy exception, only their number.
-- The extension does not show policy reports, the `policies.kyverno.io` exceptions or the other `policies.kyverno.io` policy kinds yet.
+- The extension does not show the reports of the `openreports.io` group, the `policies.kyverno.io` exceptions or the other `policies.kyverno.io` policy kinds yet.
+- On Kyverno 1.20 and later, the reports hold no results of classic policies.
 - The extension does not change policies. Use your own tools to create, edit or delete them.
 
 ## Build from the source

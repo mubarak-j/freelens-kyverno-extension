@@ -1,0 +1,25 @@
+// The cells break between words, and the message gets the most room.
+.results :global(.TableCell) {
+  word-break: normal;
+  overflow-wrap: anywhere;
+
+  &.result {
+    flex-grow: 0.7;
+  }
+
+  &.policy {
+    flex-grow: 1.6;
+  }
+
+  &.short {
+    flex-grow: 0.8;
+  }
+
+  &.message {
+    flex-grow: 2.2;
+  }
+}
+
+.kind {
+  color: var(--textColorDimmed);
+}

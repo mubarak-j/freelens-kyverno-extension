@@ -129,6 +129,7 @@ export const Renderer = {
     KubeObjectAge: () => "age",
     KubeObjectListLayout,
     LinkToNamespace: ({ namespace }: { namespace?: string }) => namespace,
+    LinkToObject: ({ objectRef }: { objectRef?: { name: string } }) => objectRef?.name,
     Spinner: () => createElement("div", { "data-testid": "spinner" }),
     Table: text("table"),
     TableCell: text("table-cell"),

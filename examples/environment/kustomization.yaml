@@ -6,3 +6,4 @@ resources:
 - policy-exception.yaml
 - restricted-user.yaml
 - image-validating-policies.yaml
+- policy-reports.yaml

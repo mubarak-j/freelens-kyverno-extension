@@ -12,8 +12,8 @@ The views follow the two users of the roadmap goal:
 ## Navigation
 
 - One root entry, "Kyverno", with an original monochrome icon. It opens the page `kyverno`.
-- Its children are text only: "Cluster Policies", "Policies", "Policy Exceptions" and "Image Validating Policies".
-- A `policies.kyverno.io` kind and its namespaced twin share one page. The cluster-scoped objects come first, with the label `Cluster` in the Namespace column. A namespace filter narrows only the namespaced objects, because a cluster-scoped policy applies in every namespace. The header counts the rows of both kinds.
+- Its children are text only: "Cluster Policies", "Policies", "Policy Exceptions", "Image Validating Policies" and "Policy Reports".
+- A cluster-scoped kind and its namespaced twin share one page, for the `policies.kyverno.io` kinds and for the reports. The cluster-scoped objects come first, with the label `Cluster` in the Namespace column. A namespace filter narrows only the namespaced objects, because a cluster-scoped policy applies in every namespace. The header counts the rows of both kinds.
 - The root opens the page `kyverno`. Until the overview exists, that page shows the Cluster Policies list. The overview then takes it.
 - Each child opens a page of its own, `clusterpolicies` and `policies`. The host shows the children as tabs on their pages.
 - If more kinds arrive, the children go into a few groups of the domain, such as policies and reports.
@@ -41,6 +41,19 @@ The classifiers are pure functions with unit tests. Each state maps to one token
 | `Not ready` | `--colorError` | `conditionStatus.ready` is `false`                                                     |
 | `Unknown`   | `--colorVague` | No `ready` value, or admission on without `WebhookConfigured`                          |
 
+### Report results
+
+| State     | Token               | Meaning                                      |
+| --------- | ------------------- | -------------------------------------------- |
+| `Pass`    | `--colorOk`         | `result: pass`                               |
+| `Fail`    | `--colorError`      | `result: fail`                               |
+| `Warn`    | `--colorWarning`    | `result: warn`, a failure that is not scored |
+| `Error`   | `--colorError`      | `result: error`, Kyverno could not evaluate  |
+| `Skip`    | `--colorTerminated` | `result: skip`, the policy did not apply     |
+| `Unknown` | `--colorVague`      | No `result`, or a value outside the set      |
+
+`Fail` and `Error` share a token, and the word tells them apart. `Skip` uses the token of a stopped object, because nothing failed.
+
 ## Deprecated forms
 
 Kyverno deprecates every version of `ClusterPolicy`, `Policy` and the `kyverno.io` `PolicyException`. Their pages and details show a label that says so. The classic pages also show one line: "Kyverno 1.20 and later do not enforce classic policies, and reject new or changed ones."
@@ -55,4 +68,6 @@ A refusal is never shown as an empty list. If a page lists two kinds, each kind 
 
 - The details item of a classic policy shows the message of the `Ready` condition. For a user who can read the CRD, the generic item of the host shows the same message, and the extension cannot hide that item. For a restricted user, the host shows the message only on hover. So the item shows it in full for everyone.
 - A stale list is left to the host. What the host shows after a watch fails is not traced, and the extension adds nothing.
+- The Policy Reports page shows its `openreports.io` notice only if the user can list a report of that group. A user without that permission sees no notice.
+- The check of the `openreports.io` group sends two list requests. On a cluster without that group, both answer `404`, and Chromium logs each one as a console error.
 - The root entry and the child "Cluster Policies" open the same list until the overview exists. The overview then takes the root page.

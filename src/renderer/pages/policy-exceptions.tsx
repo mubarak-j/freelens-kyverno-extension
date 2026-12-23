@@ -5,8 +5,6 @@ import { PolicyException, PolicyExceptionApi } from "../api/policyexception/poli
 import { ListPage } from "../components/list-page";
 import styles from "./policy-exceptions.module.scss";
 
-import type { PageAccess } from "../api/access";
-
 const {
   Component: { Badge, KubeObjectAge, KubeObjectListLayout, LinkToNamespace, WithTooltip },
 } = Renderer;
@@ -19,13 +17,13 @@ type ExceptionStore = Renderer.K8sApi.KubeObjectStore<PolicyException>;
 const formatKinds = (object: PolicyException) => getMatchValues(object.spec.match, "kinds").join(", ");
 const yesNo = (value: boolean | undefined) => (value === false ? "No" : "Yes");
 
-function PolicyExceptionsList({ store, access }: { store: ExceptionStore; access: PageAccess }) {
+function PolicyExceptionsList({ store, isReady }: { store: ExceptionStore; isReady: boolean }) {
   return (
     <KubeObjectListLayout<PolicyException, PolicyExceptionApi>
       tableId="policyexceptionsTable"
       className={styles.list}
       store={store}
-      isReady={access.state !== "loading"}
+      isReady={isReady}
       sortingCallbacks={{
         name: (object: PolicyException) => object.getName(),
         namespace: (object: PolicyException) => object.getNs() ?? "",
@@ -61,13 +59,16 @@ function PolicyExceptionsList({ store, access }: { store: ExceptionStore; access
 
 export const PolicyExceptionsPage = () => (
   <ListPage
-    model={PolicyException}
-    createProbeApi={() =>
-      new PolicyExceptionApi({
-        objectConstructor: PolicyException,
-        autoRegister: false,
-      }) as unknown as Renderer.K8sApi.KubeApi<Renderer.K8sApi.KubeObject>
-    }
+    kinds={[
+      {
+        model: PolicyException,
+        createProbeApi: () =>
+          new PolicyExceptionApi({
+            objectConstructor: PolicyException,
+            autoRegister: false,
+          }) as unknown as Renderer.K8sApi.KubeApi<Renderer.K8sApi.KubeObject>,
+      },
+    ]}
     notice={
       <>
         <Badge label="Deprecated" small />
@@ -76,6 +77,6 @@ export const PolicyExceptionsPage = () => (
       </>
     }
   >
-    {(store, access) => <PolicyExceptionsList store={store as ExceptionStore} access={access} />}
+    {([store], isReady) => <PolicyExceptionsList store={store as ExceptionStore} isReady={isReady} />}
   </ListPage>
 );

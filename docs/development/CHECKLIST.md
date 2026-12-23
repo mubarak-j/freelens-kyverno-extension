@@ -54,6 +54,9 @@ The pitfalls to check while you build a feature. Each one cost time once. If a n
 
 - The `Table` of the host renders only the children whose type is `TableRow` itself. A component that returns rows renders nothing, so build the rows with a plain function. The unit test stub renders such a component, so only a check in Freelens shows the gap.
 
+- The host wraps each registered page in `observer`, and rejects a page that already is one. The error skips every route of the extension, so no sidebar entry opens a page. Keep the registered `Page` a plain function, with the observers inside it.
+- A list that passes `items` of two stores gets the item count of its main store only. The header hook `customizeHeader` of the page runs after the host's own hook, which wraps the count in a fragment with the load errors.
+
 ## After each release
 
 - `npm view @mubarak-j/freelens-kyverno-extension dist-tags` shows the new version under `latest`.

@@ -73,6 +73,15 @@ class KubeApi {
   }
 }
 
+// The host's event model, API and store. A test sets the `contextItems` of the store, and answers the probe by spying
+// on `list` of the `KubeApi` prototype.
+class KubeEvent {
+  static readonly apiBase = "/api/v1/events";
+}
+
+const eventApi = new KubeApi({});
+const eventStore = { items: [] as unknown[], contextItems: [] as unknown[] };
+
 type Props = { children?: ReactNode; [key: string]: unknown };
 
 // The host components that the views render, as plain markup: a test reads their text, never their styles.
@@ -118,6 +127,9 @@ export const Renderer = {
     LensExtensionKubeObject,
     KubeApi,
     KubeObjectStore,
+    KubeEvent,
+    eventApi,
+    eventStore,
     getStatusCode,
   },
   Component: {
@@ -130,6 +142,7 @@ export const Renderer = {
     KubeObjectListLayout,
     LinkToNamespace: ({ namespace }: { namespace?: string }) => namespace,
     LinkToObject: ({ objectRef }: { objectRef?: { name: string } }) => objectRef?.name,
+    ReactiveDuration: ({ timestamp }: { timestamp?: string }) => timestamp,
     Spinner: () => createElement("div", { "data-testid": "spinner" }),
     Table: text("table"),
     TableCell: text("table-cell"),

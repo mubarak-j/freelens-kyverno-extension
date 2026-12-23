@@ -1,0 +1,54 @@
+.list {
+  flex: 1;
+  min-height: 0;
+
+  // A cell is one line: a long value is cut, and its tooltip carries it whole.
+  :global(.TableCell) {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    &.result {
+      flex-grow: 0.5;
+      min-width: 6em;
+    }
+
+    &.resource {
+      flex-grow: 1.2;
+    }
+
+    &.namespace {
+      flex-grow: 0.8;
+      min-width: 7.5em;
+    }
+
+    &.policy {
+      flex-grow: 1.5;
+    }
+
+    &.rule {
+      flex-grow: 0.8;
+    }
+
+    &.message {
+      flex-grow: 2;
+    }
+
+    &.time {
+      flex-grow: 0.4;
+      min-width: 4.5em;
+    }
+  }
+}
+
+.policyCell {
+  display: flex;
+  gap: var(--padding);
+  min-width: 0;
+}
+
+.kind {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--textColorDimmed);
+}

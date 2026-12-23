@@ -12,7 +12,7 @@ The views follow the two users of the roadmap goal:
 ## Navigation
 
 - One root entry, "Kyverno", with an original monochrome icon. It opens the page `kyverno`.
-- Its children are text only: "Cluster Policies", "Policies", "Policy Exceptions", "Image Validating Policies" and "Policy Reports".
+- Its children are text only: "Cluster Policies", "Policies", "Policy Exceptions", "Image Validating Policies", "Policy Reports" and "Blocked Requests".
 - A cluster-scoped kind and its namespaced twin share one page, for the `policies.kyverno.io` kinds and for the reports. The cluster-scoped objects come first, with the label `Cluster` in the Namespace column. A namespace filter narrows only the namespaced objects, because a cluster-scoped policy applies in every namespace. The header counts the rows of both kinds.
 - The root opens the page `kyverno`. Until the overview exists, that page shows the Cluster Policies list. The overview then takes it.
 - Each child opens a page of its own, `clusterpolicies` and `policies`. The host shows the children as tabs on their pages.
@@ -25,6 +25,14 @@ The details of a Pod, Deployment, StatefulSet, DaemonSet, ReplicaSet, Job and Cr
 - If no report exists, the section says that no Kyverno policy reported a result for the resource.
 - If the user cannot list the reports in the namespace, the section names the permission.
 - If the cluster does not serve `wgpolicyk8s.io/v1alpha2`, the section is hidden, because Kyverno is not installed.
+
+## Blocked requests
+
+The page Blocked Requests lists the events that mark a blocked request, as `ARCHITECTURE.md` defines them. The rows come from the event store of the host, filtered. The newest request comes first. A line above the list says that the events are recent only, and that a cluster-scoped policy records its event in `default`.
+
+- The Result column uses the marks of the report results. A note in another form shows `Unknown`, and its full text as the message.
+- The resource has no link, because it does not exist. The policy has a link, and its kind in a dimmed text.
+- The Namespace column shows the namespace of the resource, not of the event.
 
 ## Status
 
@@ -78,5 +86,6 @@ A refusal is never shown as an empty list. If a page lists two kinds, each kind 
 - A stale list is left to the host. What the host shows after a watch fails is not traced, and the extension adds nothing.
 - The Policy Reports page shows its `openreports.io` notice only if the user can list a report of that group. A user without that permission sees no notice.
 - The check of the `openreports.io` group sends two list requests. On a cluster without that group, both answer `404`, and Chromium logs each one as a console error.
+- The namespace filter of the host decides which events the page loads. It filters by the namespace of the event, while the Namespace column shows the namespace of the resource. So a filter without `default` hides the blocked requests of cluster-scoped policies, also for a resource in a selected namespace. The line above the list names `default`.
 - The Policy section reads the report once, when the details open. A result that Kyverno writes later shows after the details open again. One request per open costs less than a watch of every report in the namespace.
 - The root entry and the child "Cluster Policies" open the same list until the overview exists. The overview then takes the root page.

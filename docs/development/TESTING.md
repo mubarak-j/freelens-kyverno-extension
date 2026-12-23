@@ -51,6 +51,13 @@ Both tiers have the user `restricted-reader` of `integration/environment/`. It c
 3. Run `pnpm dev` in this repository. Freelens reloads the extension after each build.
 4. Check the views as the admin, and as the restricted user with `.e2e/kyverno-restricted.kubeconfig`.
 
+Kubernetes keeps an event for one hour by default, so the blocked requests that `pnpm e2e:cluster:up` sends expire. These two requests make new ones on both releases. The first one gets its event in `probe-enforce`, and the second one in `default`:
+
+```bash
+kubectl --kubeconfig .e2e/kubeconfig --context kind-kyverno -n probe-enforce run ivp-blocked --image=docker.io/library/busybox:1.37 --labels=team=probe --restart=Never
+kubectl --kubeconfig .e2e/kubeconfig --context kind-kyverno -n probe-enforce run ivp-latest --image=registry.k8s.io/pause:latest --labels=team=probe --restart=Never
+```
+
 Every new feature has unit tests for its logic. A new integration session is not required. Add one if a bug shows that a unit test cannot catch it.
 
 ## Running the integration tests locally

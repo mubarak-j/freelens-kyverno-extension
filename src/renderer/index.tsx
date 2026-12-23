@@ -17,6 +17,7 @@ import { PolicyExceptionDetails } from "./details/policy-exception-details";
 import { ClusterPolicyReportDetails, PolicyReportDetails } from "./details/policy-report-details";
 import { WorkloadPolicyDetails } from "./details/workload-policy-details";
 import { KyvernoIcon } from "./icons/kyverno";
+import { BlockedRequestsPage } from "./pages/blocked-requests";
 import { ClusterPoliciesPage, PoliciesPage } from "./pages/classic-policies";
 import { ImageValidatingPoliciesPage } from "./pages/image-policies";
 import { PolicyExceptionsPage } from "./pages/policy-exceptions";
@@ -33,6 +34,7 @@ export default class KyvernoRenderer extends Renderer.LensExtension {
     { id: "policyexceptions", components: { Page: PolicyExceptionsPage } },
     { id: "imagevalidatingpolicies", components: { Page: ImageValidatingPoliciesPage } },
     { id: "policyreports", components: { Page: PolicyReportsPage } },
+    { id: "blockedrequests", components: { Page: BlockedRequestsPage } },
   ];
 
   // The root comes first, so the page `kyverno` renders without tabs, and its children render inside the tabs of
@@ -66,6 +68,13 @@ export default class KyvernoRenderer extends Renderer.LensExtension {
       parentId: "kyverno",
       title: PolicyReport.crd.title,
       target: { pageId: "policyreports" },
+      components: {},
+    },
+    {
+      id: "blockedrequests",
+      parentId: "kyverno",
+      title: "Blocked Requests",
+      target: { pageId: "blockedrequests" },
       components: {},
     },
   ];

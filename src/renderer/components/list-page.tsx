@@ -116,11 +116,11 @@ function getProbedNamespaces(kinds: readonly PageKind[]): string[] {
   return context.isLoadingAll(context.contextNamespaces) ? [] : context.contextNamespaces;
 }
 
-/** `plural.group`, from the API base of the model. */
+/** `plural.group`, from the API base of the model, or `plural` alone for the core group under `/api`. */
 function getResource(model: PageModel): string {
-  const [, , group] = model.apiBase.split("/");
+  const [, prefix, group] = model.apiBase.split("/");
 
-  return `${model.crd.plural}.${group}`;
+  return prefix === "api" ? model.crd.plural : `${model.crd.plural}.${group}`;
 }
 
 function describePermission(model: PageModel): string {

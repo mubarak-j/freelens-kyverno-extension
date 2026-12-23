@@ -20,6 +20,7 @@ import { KyvernoIcon } from "./icons/kyverno";
 import { BlockedRequestsPage } from "./pages/blocked-requests";
 import { ClusterPoliciesPage, PoliciesPage } from "./pages/classic-policies";
 import { ImageValidatingPoliciesPage } from "./pages/image-policies";
+import { OverviewPage } from "./pages/overview";
 import { PolicyExceptionsPage } from "./pages/policy-exceptions";
 import { PolicyReportsPage } from "./pages/policy-reports";
 
@@ -27,8 +28,7 @@ const { CronJob, DaemonSet, Deployment, Job, Pod, ReplicaSet, StatefulSet } = Re
 
 export default class KyvernoRenderer extends Renderer.LensExtension {
   clusterPages = [
-    // Until the overview exists, the root page shows the Cluster Policies list.
-    { id: "kyverno", components: { Page: ClusterPoliciesPage } },
+    { id: "kyverno", components: { Page: () => <OverviewPage extension={this} /> } },
     { id: "clusterpolicies", components: { Page: ClusterPoliciesPage } },
     { id: "policies", components: { Page: PoliciesPage } },
     { id: "policyexceptions", components: { Page: PolicyExceptionsPage } },

@@ -9,9 +9,9 @@ The npm package is `@mubarak-j/freelens-kyverno-extension`.
 
 ## Overview
 
-This extension for the [Freelens](https://freelens.app) application shows the policies of [Kyverno](https://kyverno.io) in Freelens. It shows the classic policies `ClusterPolicy` and `Policy`, the `kyverno.io` policy exceptions and the image validating policies, in lists and details panels. The root entry "Kyverno" of the cluster sidebar opens them. The extension only reads from the cluster.
+This extension for the [Freelens](https://freelens.app) application shows the policies of [Kyverno](https://kyverno.io) in Freelens. It shows the classic policies `ClusterPolicy` and `Policy`, the `kyverno.io` policy exceptions and the image validating policies, in lists and details panels. The root entry "Kyverno" of the cluster sidebar opens an overview of the compliance, and its children open the lists. The extension only reads from the cluster.
 
-It also shows the policy reports, and the results of a workload in a "Policy" section of its details panel. The page "Blocked Requests" lists the recent requests that Kyverno denied. Later 0.x releases add the compliance of the cluster.
+It also shows the policy reports, and the results of a workload in a "Policy" section of its details panel. The page "Blocked Requests" lists the recent requests that Kyverno denied.
 
 ![The Cluster Policies list: the action, the flags, the rule count, the state and the message of each policy, one of them not ready, dark theme](docs/screenshots/cluster-policies-dark.png)
 
@@ -50,6 +50,7 @@ The extension writes nothing to the cluster. To read the views, a user needs the
 | Image Validating Policies | `get`, `list` and `watch` on `imagevalidatingpolicies.policies.kyverno.io` at the cluster scope, and on `namespacedimagevalidatingpolicies.policies.kyverno.io` in each namespace it shows |
 | Policy Reports            | `get`, `list` and `watch` on `clusterpolicyreports.wgpolicyk8s.io` at the cluster scope, and on `policyreports.wgpolicyk8s.io` in each namespace it shows                                  |
 | Policy section            | `list` on `policyreports.wgpolicyk8s.io` in the namespace of the resource                                                                                                                  |
+| Overview                  | The permissions of Policy Reports and Blocked Requests, and `list` and `watch` on `pods`, `replicasets.apps` and `jobs.batch`                                                              |
 | Blocked Requests          | `get`, `list` and `watch` on `events` in each namespace it shows                                                                                                                           |
 
 The Policy Reports page also sends one list request for `reports.openreports.io` and one for `clusterreports.openreports.io`. If either one is denied, the page shows no notice about them.
@@ -84,13 +85,26 @@ Build the extension (see below). Then enter the path to your checkout, the direc
 ## Getting started
 
 1. Install the extension, and open a cluster that runs Kyverno.
-2. In the cluster sidebar, click "Kyverno". The Cluster Policies list opens.
-3. Click the tab "Policies" to list the policies of the namespaces that the namespace filter selects.
+2. In the cluster sidebar, click "Kyverno". The overview opens.
+3. Under "Kyverno", click "Cluster Policies". Click the tab "Policies" to list the policies of the namespaces that the namespace filter selects.
 4. Click a policy to open its details.
 
 If the cluster does not have the Kyverno definitions, the page says so.
 
 ## Features
+
+### Overview
+
+The root entry "Kyverno" opens the overview. It shows the compliance of the namespaces that the namespace filter selects, and of the cluster-scoped resources:
+
+- The compliance rate, and the number of results for each value: pass, fail, warn, error and skip.
+- The number of resources with at least one `fail` or `warn` result.
+- A table of the policies and a table of the namespaces, each with its rate and counts, the most failures first.
+- The five most recent blocked requests, with a link to the page Blocked Requests.
+
+The compliance rate is pass / (pass + fail + warn). Warn counts as a failure, because the rule failed. Error and skip results are counted apart. With no counted result, the rate shows "No data". The page explains the formula in one line.
+
+With autogen, a Pod, its ReplicaSet and its Deployment carry the same results. So the overview leaves out the results of a resource that a controller owns. It reads the owners of Pods, ReplicaSets and Jobs.
 
 ### Cluster Policies and Policies
 
@@ -196,6 +210,8 @@ Kyverno records the event of a namespaced policy in the namespace of that policy
 - The extension does not show the conditions of a policy exception, only their number.
 - The extension does not show the reports of the `openreports.io` group, the `policies.kyverno.io` exceptions or the other `policies.kyverno.io` policy kinds yet.
 - On Kyverno 1.20 and later, the reports hold no results of classic policies.
+- The overview finds the controller owner of Pods, ReplicaSets and Jobs only. If you cannot list one of these kinds, the overview counts its objects as top-level resources.
+- The overview loads every report, Pod, ReplicaSet and Job of the selected namespaces. Its speed on a large cluster was not measured yet.
 - Kubernetes keeps events for one hour by default, so the page Blocked Requests shows recent requests only.
 - If a request matches a policy with the action `Deny`, Kyverno marks every failing policy of that request as blocked, including an `Audit` policy. So the page can list a failure that did not cause the denial.
 - The Policy section reads the report when the details panel opens. To see later results, open the panel again.

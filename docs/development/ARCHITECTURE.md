@@ -10,7 +10,7 @@ The extension runs in the renderer process only. All data come from the Kubernet
 
 The extension reads the cluster through the host. It opens no connection of its own. In order of preference, it uses these paths:
 
-1. Watched stores of the Kubernetes API, one model class and one store per kind and version. The lists and the details read them.
+1. Watched stores of the Kubernetes API, one model class and one store per kind and version. The lists and the details read them. The overview loads and watches the report stores, the event store, and the stores of Pods, ReplicaSets and Jobs of the host for the owner lookup.
 2. The event store of the host, shared with Freelens, for the blocked requests view. A blocked request is an event with the action `Resource Blocked` and a `reportingComponent` from a closed set: `kyverno-admission`, `kyverno-scan`, `kyverno-generate`, `kyverno-mutate`, `kyverno-cleanup`, `globalcontext-controller`, and `kyverno-init` at 1.20 only. The reason `PolicyViolation` alone does not mark one, because the background scan writes it too. The view sorts by `eventTime`. Known limit: if a request matches a `Deny` policy, a failing `Audit` policy of the same request gets a blocked event too.
 3. On-demand lists. The Policy section on workload details sends one list of `PolicyReport` in the namespace of the resource, with a field selector on the UID of the resource. If watching every report is too slow, the report views also use them.
 
@@ -35,7 +35,7 @@ These limits hold for every view:
 - **Typed contracts.** The types of each kind are written in this repository from the CRD schemas of the Kyverno releases that the test clusters run. The image kinds also follow the `kyverno/api` module. Nothing is copied or generated. Three values that are not plain fields get one tested parser each: the `policy` field and the `timestamp` of a report result, and the rule of a blocked request.
 - **Deprecated forms.** The views show every version of `ClusterPolicy`, `Policy` and the `kyverno.io` `PolicyException` with a deprecation label. The extension never generates them.
 - **Two kinds named `PolicyException`.** One is in `kyverno.io` and one is in `policies.kyverno.io`. Every view that shows either kind shows its group.
-- **Compliance.** The Pod, the ReplicaSet and the Deployment carry the same results when autogen is on. So the compliance rate counts top-level owners only, and leaves out a result whose resource a controller owns.
+- **Compliance.** The Pod, the ReplicaSet and the Deployment carry the same results when autogen is on. So the compliance rate counts top-level owners only, and leaves out a result whose resource a controller owns. The overview finds the owner in `ownerReferences` with `controller: true`, on the Pods, ReplicaSets and Jobs that the host lists.
 
 ## Status model
 

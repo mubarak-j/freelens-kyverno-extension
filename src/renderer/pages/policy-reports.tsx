@@ -19,7 +19,7 @@ type ReportStore = Renderer.K8sApi.KubeObjectStore<Report>;
 type AnyApi = Renderer.K8sApi.KubeApi<Renderer.K8sApi.KubeObject>;
 
 // The namespaced kind comes first: its store drives the table, so the header keeps the namespace filter.
-const kinds: PageKind[] = [
+export const reportKinds: PageKind[] = [
   {
     model: PolicyReport,
     createProbeApi: () =>
@@ -139,7 +139,7 @@ export const PolicyReportsPage = () => {
   const openReports = useOpenReports();
 
   return (
-    <ListPage kinds={kinds} notice={openReports ? <span>{OPENREPORTS_NOTICE}</span> : undefined}>
+    <ListPage kinds={reportKinds} notice={openReports ? <span>{OPENREPORTS_NOTICE}</span> : undefined}>
       {(stores: AnyStore[], isReady) => <PolicyReportsList stores={stores as ReportStore[]} isReady={isReady} />}
     </ListPage>
   );

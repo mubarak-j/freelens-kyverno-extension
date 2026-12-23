@@ -7,3 +7,4 @@ resources:
 - restricted-user.yaml
 - image-validating-policies.yaml
 - policy-reports.yaml
+- demo.yaml

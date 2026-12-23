@@ -12,7 +12,7 @@ import {
 } from "../api/compliance";
 import { type AnyStore, ListPage } from "../components/list-page";
 import { PolicyState } from "../components/policy-state";
-import { eventKind, resourceOf } from "./blocked-requests";
+import { eventKind, getImagePolicyStores, getPolicyActions, resourceOf } from "./blocked-requests";
 import styles from "./overview.module.scss";
 import { reportKinds } from "./policy-reports";
 
@@ -239,7 +239,11 @@ const toReportInput = (report: Report) => ({
 
 // An observer: it reads the items of the stores and the namespaces of the filter.
 const OverviewContent = observer(({ stores, extension }: { stores: AnyStore[]; extension: Renderer.LensExtension }) => {
-  const loaded = useWatchedStores([...stores, ...ownerStores], namespaceStore.contextNamespaces.join("\n"));
+  const policyStores = getImagePolicyStores();
+  const loaded = useWatchedStores(
+    [...stores, ...ownerStores, ...policyStores],
+    namespaceStore.contextNamespaces.join("\n"),
+  );
   const eventStore = stores.find((store) => store.api.apiBase === KubeEvent.apiBase);
   const reportStores = stores.filter((store) => store !== eventStore);
 
@@ -252,9 +256,10 @@ const OverviewContent = observer(({ stores, extension }: { stores: AnyStore[]; e
       (store as unknown as AnyStore).items.filter(isControlled).map((object) => object.getId()),
     ),
   );
+  const policyActions = getPolicyActions(policyStores);
   const reports = reportStores.flatMap((store) => (store.contextItems as Report[]).map(toReportInput));
   const blocked = (eventStore?.contextItems as KubeEvent[] | undefined)
-    ?.filter(isBlockedRequest)
+    ?.filter((event) => isBlockedRequest(event, policyActions))
     .sort((a, b) => (getBlockedTime(b) ?? "").localeCompare(getBlockedTime(a) ?? ""))
     .slice(0, RECENT_BLOCKED);
 

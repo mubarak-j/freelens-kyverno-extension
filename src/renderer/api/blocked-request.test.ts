@@ -4,11 +4,29 @@ import { getBlockedTime, isBlockedRequest, parseBlockedNote } from "./blocked-re
 import type { Renderer } from "@freelensapp/extensions";
 
 const event = (fields: Partial<Renderer.K8sApi.KubeEvent>) =>
-  ({ metadata: { creationTimestamp: "2026-12-23T19:00:00Z" }, ...fields }) as Renderer.K8sApi.KubeEvent;
+  ({
+    metadata: { creationTimestamp: "2026-12-23T19:00:00Z" },
+    involvedObject: {},
+    ...fields,
+  }) as Renderer.K8sApi.KubeEvent;
 
 describe("isBlockedRequest", () => {
   it("takes the action Resource Blocked from a Kyverno source", () => {
     expect(isBlockedRequest(event({ action: "Resource Blocked", reportingComponent: "kyverno-admission" }))).toBe(true);
+  });
+
+  it("leaves out the event of a known policy without the action Deny, and keeps an unknown policy", () => {
+    const blocked = (uid: string) =>
+      event({
+        action: "Resource Blocked",
+        reportingComponent: "kyverno-admission",
+        involvedObject: { uid } as Renderer.K8sApi.KubeEvent["involvedObject"],
+      });
+    const actions = (uid: string) => ({ audit: ["Audit"], deny: ["Audit", "Deny"] })[uid];
+
+    expect(isBlockedRequest(blocked("audit"), actions)).toBe(false);
+    expect(isBlockedRequest(blocked("deny"), actions)).toBe(true);
+    expect(isBlockedRequest(blocked("other"), actions)).toBe(true);
   });
 
   it("leaves out other actions and other sources", () => {

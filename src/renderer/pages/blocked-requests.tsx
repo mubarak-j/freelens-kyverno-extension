@@ -1,6 +1,9 @@
 import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
-import { getBlockedTime, isBlockedRequest, parseBlockedNote } from "../api/blocked-request";
+import { getBlockedTime, isBlockedRequest, type PolicyActions, parseBlockedNote } from "../api/blocked-request";
+import { getValidationActions, type ImagePolicyObject } from "../api/image-policy";
+import { ImageValidatingPolicy } from "../api/imagevalidatingpolicy/imagevalidatingpolicy-v1";
+import { NamespacedImageValidatingPolicy } from "../api/namespacedimagevalidatingpolicy/namespacedimagevalidatingpolicy-v1";
 import { type AnyStore, ListPage, type PageKind, type PageModel } from "../components/list-page";
 import { PolicyState } from "../components/policy-state";
 import styles from "./blocked-requests.module.scss";
@@ -33,18 +36,48 @@ export const eventKind: PageKind = {
   createProbeApi: () => eventApi as unknown as Renderer.K8sApi.KubeApi<Renderer.K8sApi.KubeObject>,
 };
 
+/**
+ * The stores of the image policies, whose actions tell a denied request apart. A kind that the host has not registered
+ * has no store. The CEL kinds without a model of the extension are not read: their events stay.
+ */
+export function getImagePolicyStores(): AnyStore[] {
+  return [ImageValidatingPolicy, NamespacedImageValidatingPolicy].flatMap((model) => {
+    try {
+      return [model.getStore<Renderer.K8sApi.KubeObject>()];
+    } catch {
+      return [];
+    }
+  });
+}
+
+/** The validation actions of the loaded image policies, by UID. */
+export function getPolicyActions(stores: readonly AnyStore[]): PolicyActions {
+  const actions = new Map(
+    stores.flatMap((store) =>
+      store.items.map(
+        (policy) => [policy.getId(), getValidationActions(policy as unknown as ImagePolicyObject)] as const,
+      ),
+    ),
+  );
+
+  return (uid) => actions.get(uid);
+}
+
 export const resourceOf = (event: KubeEvent) => (event.related ? `${event.related.kind} ${event.related.name}` : "");
 const timeOf = (event: KubeEvent) => Date.parse(getBlockedTime(event) ?? "") || 0;
 
 // An observer: it reads the items of the store itself.
 const BlockedRequestsList = observer(({ store, isReady }: { store: EventStore; isReady: boolean }) => {
-  const items = store.contextItems.filter(isBlockedRequest);
+  const policyStores = getImagePolicyStores();
+  const policyActions = getPolicyActions(policyStores);
+  const items = store.contextItems.filter((event) => isBlockedRequest(event, policyActions));
 
   return (
     <KubeObjectListLayout<KubeEvent, Renderer.K8sApi.KubeApi<KubeEvent>>
       tableId="blockedrequestsTable"
       className={styles.list}
       store={store}
+      dependentStores={policyStores}
       items={items}
       isReady={isReady}
       isSelectable={false}

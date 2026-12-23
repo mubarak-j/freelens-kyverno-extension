@@ -1,4 +1,4 @@
-// The status model and the per-object logic of `ClusterPolicy` and `Policy` (SPEC-0001, H1, and SPEC-0002). Pure
+// The status model and the per-object logic of `ClusterPolicy` and `Policy`. Pure
 // functions, with no markup and no color: the views map their results to words and tokens.
 
 import type { Condition, PolicyStatus, Rule, Spec, ValidationFailureActionOverride } from "./types";
@@ -27,7 +27,7 @@ function isUnsupported(policy: ClassicPolicyObject): boolean {
 
 /**
  * The 1.20 flag: true when any of the policies carries `Ready=False` with the reason `Unsupported`, which only
- * Kyverno 1.20 and later write (SPEC-0001, A7).
+ * Kyverno 1.20 and later write.
  */
 export function isKyverno120(policies: readonly ClassicPolicyObject[]): boolean {
   return policies.some(isUnsupported);

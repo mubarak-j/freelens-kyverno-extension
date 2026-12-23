@@ -1,5 +1,5 @@
 // The spec and status of `ClusterPolicy` and `Policy` at `kyverno.io/v1`, which share one schema. Written from the
-// `openAPIV3Schema` of the CRDs of Kyverno `v1.20.0`, with the fields that SPEC-0002 reads and what they need.
+// `openAPIV3Schema` of the CRDs of Kyverno `v1.20.0`, with the fields that the views read and what they need.
 
 import type { Renderer } from "@freelensapp/extensions";
 

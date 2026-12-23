@@ -1,5 +1,5 @@
-# The namespaces and the restricted user of both test clusters
-# (SPEC-0003, "The restricted user"). Applied by scripts/e2e.
+# The namespaces and the restricted user of both test clusters.
+# Applied by scripts/e2e.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:

@@ -1,4 +1,4 @@
-# A synthetic Policy of the session of SPEC-0002. The restricted user reads
+# A synthetic Policy of the classic policies session. The restricted user reads
 # team-a and team-b, and must not see team-c.
 apiVersion: kyverno.io/v1
 kind: Policy

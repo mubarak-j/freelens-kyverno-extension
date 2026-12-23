@@ -1,5 +1,5 @@
 # A Policy in team-c, which the restricted user must not see. Its status is
-# the one Kyverno 1.19.2 writes for a ready policy (SPEC-0001, R2.6, P3.1).
+# the one Kyverno 1.19.2 writes for a ready policy.
 apiVersion: kyverno.io/v1
 kind: Policy
 metadata:

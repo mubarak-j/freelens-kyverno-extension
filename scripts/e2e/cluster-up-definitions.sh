@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Creates the definitions tier: a kind cluster with the CRDs of Kyverno and no
-# controller, the namespaces and the restricted user of integration/environment
-# (SPEC-0003). The sessions place their own objects there. Run again, it resumes.
+# controller, the namespaces and the restricted user of integration/environment.
+# The sessions place their own objects there. Run again, it resumes.
 
 export E2E_CLUSTER=kyverno-definitions
 # shellcheck source=scripts/e2e/common.sh
@@ -9,8 +9,7 @@ source "$(dirname "$0")/common.sh"
 
 KYVERNO_CHART="$(pin kyverno)"
 
-# Each served version that SPEC-0001 records (R1.2 to R1.4, R1.14, R1.15,
-# R1.26, R1.27), as <plural>.<group>=<version>:<version>.
+# Each version that the CRDs serve, as <plural>.<group>=<version>:<version>.
 SERVED=(
   clusterpolicies.kyverno.io=v1:v2beta1
   policies.kyverno.io=v1:v2beta1
@@ -36,8 +35,8 @@ else
 fi
 check_identity
 
-# The CRDs come from the published chart, its subcharts crds and kyverno-api
-# (SPEC-0003, T1). The classic CRDs are too large for a client-side apply (T4).
+# The CRDs come from the published chart, its subcharts crds and kyverno-api.
+# The classic CRDs are too large for a client-side apply.
 log "Applying the CRDs of Kyverno chart ${KYVERNO_CHART}"
 helm_ template kyverno kyverno --repo https://kyverno.github.io/kyverno/ --version "${KYVERNO_CHART}" \
   -n kyverno --set crds.install=true |
@@ -53,7 +52,7 @@ for entry in "${SERVED[@]}"; do
     [[ ",${have}" == *",${version},"* ]] || fail "the cluster does not serve ${crd} ${version} (it serves ${have%,})"
   done
 done
-log "The cluster serves every kind and version of SPEC-0001"
+log "The cluster serves every kind and version that the extension models"
 
 restricted_user
 check_restricted_user

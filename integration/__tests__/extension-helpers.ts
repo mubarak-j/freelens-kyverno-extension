@@ -31,7 +31,7 @@ const cdpUrl = process.env.FREELENS_CDP_URL || "http://127.0.0.1:9223";
 const mainLogFile = process.env.FREELENS_MAIN_LOG;
 
 // The kind cluster the sessions run against: the definitions tier, or
-// `kyverno`, the tier of the real project (SPEC-0003).
+// `kyverno`, the tier of the real project.
 export const kindClusterName = process.env.TEST_KIND_CLUSTER_NAME || "kyverno-definitions";
 
 // The kubeconfig that scripts/e2e wrote for that cluster. Every kubectl call
@@ -842,7 +842,7 @@ export async function waitForMenuItem(menu: Locator, title: string) {
 
 /**
  * Sets the accessible namespaces of the restricted cluster in its settings, the
- * "Namespace" tab, before the session opens it (SPEC-0003, T5). A kubeconfig
+ * "Namespace" tab, before the session opens it. A kubeconfig
  * sync never sets them. The setting is kept in the profile of Freelens dev.
  */
 export async function setRestrictedNamespaces({ window }: AppSession) {
@@ -922,9 +922,8 @@ export async function selectAllNamespaces(frame: Frame) {
 
 /**
  * Applies a fixture of `integration/fixtures/`, then writes its status through
- * the `status` subresource, because no controller writes it (SPEC-0003,
- * "Fixtures"). The status is the file of the same name with `.status.yaml`, if
- * there is one. Returns the `resourceVersion` of the session's last write.
+ * the `status` subresource, because no controller writes it. The status is the
+ * file of the same name with `.status.yaml`, if there is one. Returns the `resourceVersion` of the session's last write.
  */
 export function applyFixture(file: string): string {
   const object = path.join(extensionDir, "integration", "fixtures", file);

@@ -1,8 +1,8 @@
 # Testing
 
-This document holds the test layers, the commands and the fixtures of the Freelens extension for Kyverno. The rules that do not depend on the extension are in `docs/testing.md` of the Freelens extension kit `v0.1.9`. [SPEC-0003](../specs/SPEC-0003-test-environment.md) holds the decisions behind this document. If a spec changes one of them, its pull request updates this document.
+This document holds the test layers, the commands and the fixtures of the Freelens extension for Kyverno. If a pull request changes one of them, it updates this document.
 
-Every test runs on a local kind cluster that the scripts of this repository create. No test reads a real cluster. A read-only check on a real cluster is the last step of the roadmap.
+Every test runs on a local kind cluster that the scripts of this repository create. No test reads a real cluster. A read-only check on a real cluster happens only before `1.0.0`, on a cluster that the maintainer names and authorizes.
 
 ## Layers
 
@@ -19,7 +19,7 @@ Every test runs on a local kind cluster that the scripts of this repository crea
 | Definitions only | `pnpm e2e:cluster:up:definitions` | `kyverno-definitions` | `.e2e/kyverno-definitions.kubeconfig` |
 | The real project | `pnpm e2e:cluster:up`             | `kyverno`             | `.e2e/kubeconfig`                     |
 
-- The definitions tier holds the CRDs of the published Kyverno chart, and no controller. It takes about a minute to create. The sessions of the views run there.
+- The definitions tier holds the CRDs of the published Kyverno chart, and no controller. It takes about a minute to create. The sessions of the views run there. The classic CRDs are about 1.4 MB, so the script applies them server-side.
 - The tier of the real project runs Kyverno 1.19.2 with the objects of `examples/environment/`, then upgrades to Kyverno 1.20.0. It takes about 17 minutes to create. With `--no-upgrade`, it stays on 1.19.2.
 - `pnpm e2e:cluster:down` deletes `kyverno`. With `--definitions`, it deletes `kyverno-definitions`. It deletes the kubeconfigs of that cluster, and nothing else.
 - The context of each cluster is `kind-<cluster>`. Every command names the kubeconfig and the context.
@@ -38,11 +38,20 @@ Both tiers have the user `restricted-reader` of `integration/environment/`. It c
 - The fixtures of a view live in `integration/fixtures/<view>/`.
 - An object is `<name>.yaml`. A status is `<name>.status.yaml`, with a top-level `status`. An object without status has no such file.
 - `applyFixture` of the helpers applies the object, then writes its status through the `status` subresource. It returns the `resourceVersion` of its last write. `removeFixture` deletes it.
-- A status holds only what Kyverno writes in that state. A comment names the fact of SPEC-0001 it rests on.
+- A status holds only what Kyverno writes in that state. A comment says which Kyverno release writes it.
 - Each view places at least one object in `team-c`, which the restricted user must not see.
 - Every name is synthetic.
 
 `recordObjects` and `changedObjects` of the helpers prove that a session wrote nothing: the session records the objects of a kind before and after, and passes its own write versions.
+
+## Live testing a feature
+
+1. Run `pnpm e2e:cluster:up`, so a real Kyverno runs with the objects of `examples/environment/`. Add synthetic objects of the new kind there.
+2. Start Freelens dev from a freelensapp/freelens checkout with `pnpm dev`, and add `.e2e/kubeconfig` in its Kubeconfig Syncs.
+3. Run `pnpm dev` in this repository. Freelens reloads the extension after each build.
+4. Check the views as the admin, and as the restricted user with `.e2e/kyverno-restricted.kubeconfig`.
+
+Every new feature has unit tests for its logic. A new integration session is not required. Add one if a bug shows that a unit test cannot catch it.
 
 ## Running the integration tests locally
 

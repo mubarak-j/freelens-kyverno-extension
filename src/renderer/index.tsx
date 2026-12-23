@@ -12,7 +12,7 @@ import { ClusterPoliciesPage, PoliciesPage } from "./pages/classic-policies";
 
 export default class KyvernoRenderer extends Renderer.LensExtension {
   clusterPages = [
-    // Until the overview exists, the root page shows the Cluster Policies list (SPEC-0002).
+    // Until the overview exists, the root page shows the Cluster Policies list.
     { id: "kyverno", components: { Page: ClusterPoliciesPage } },
     { id: "clusterpolicies", components: { Page: ClusterPoliciesPage } },
     { id: "policies", components: { Page: PoliciesPage } },

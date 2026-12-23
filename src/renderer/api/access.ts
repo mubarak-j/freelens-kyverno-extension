@@ -1,4 +1,4 @@
-// The access probe of a page (SPEC-0002, "Access probe"). The store of the host shows a denied list as an empty one,
+// The access probe of a page. The store of the host shows a denied list as an empty one,
 // so each page sends a list request of its own and decides from the status code of the answer, never from its text.
 
 import { Renderer } from "@freelensapp/extensions";

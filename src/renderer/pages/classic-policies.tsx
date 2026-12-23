@@ -93,7 +93,7 @@ function getClusterContext(): PolicyStore["context"] {
   return clusterContext;
 }
 
-/** The namespaces the host lists, or none when it sends one list for the whole cluster (SPEC-0001, R7.39). */
+/** The namespaces the host lists, or none when it sends one list for the whole cluster. */
 function getProbedNamespaces(model: ClassicPolicyModel): string[] {
   if (!model.namespaced) {
     return [];

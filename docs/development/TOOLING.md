@@ -488,7 +488,7 @@ user of the test cluster, and the catalog lists these two and nothing else.
 The matrix has a second axis, the tier of the test environment: a job `scope`
 chooses the definitions tier always, and the tier of the real project on
 `main`, every night, on dispatch, and on a pull request that touches the
-paths it names (SPEC-0003, "CI"). The job of the real project is not
+paths it names. The job of the real project is not
 required: it runs with `continue-on-error`. Every test
 file is a session of its own on the one app, and fails on any error logged by
 either process:
@@ -500,13 +500,13 @@ either process:
   restricted user, and checks that the namespace filter of the restricted
   user offers its two namespaces only. On the definitions tier, it writes the
   status of a fixture and checks the records of the objects.
-- `classic-policies.tests.ts` runs on the definitions tier only (SPEC-0002). It
+- `classic-policies.tests.ts` runs on the definitions tier only. It
   checks the lists and details of `ClusterPolicy` and `Policy` in two phases,
   1.19 and 1.20, as the admin and as the restricted user. Its fixtures are in
   `integration/fixtures/classic-policies/`.
 - `classic-policies-kyverno.tests.ts` runs on the real tier only. It compares
   the State and Message cells with the Ready condition that kubectl reads.
-- The sessions of the other views come with the specs of their features.
+- The other views have no session yet. A feature adds one only when a bug justifies it.
 
 The tests are deterministic, so nothing retries them: the config sets no
 `retry`, and the workflow runs the step once, under `timeout 600`. A retry

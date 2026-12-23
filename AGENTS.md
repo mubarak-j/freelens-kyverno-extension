@@ -4,7 +4,7 @@ This file provides guidance to coding agents when working with code in this repo
 
 ## Project Overview
 
-This repository is the Freelens extension for Kyverno. The extension will show Kyverno policies, reports and compliance in Freelens. It is in early development. It shows the lists and details of `ClusterPolicy` and `Policy` (SPEC-0002).
+This repository is the Freelens extension for Kyverno. The extension will show Kyverno policies, reports and compliance in Freelens. It is in early development. It shows the lists and details of `ClusterPolicy` and `Policy`.
 
 The extension is built on the patterns of the template, freelensapp/freelens-example-extension. If a build, type-check or test pattern is not specific to Kyverno, it follows the template. The Freelens extension docs (`docs/extensions/` in freelensapp/freelens) define the API contract.
 
@@ -19,44 +19,42 @@ The extension is built on the patterns of the template, freelensapp/freelens-exa
 
 - This extension is MIT and written from scratch, on the structure of freelens-example-extension.
 - Kyverno, its own tools and the other user interfaces for it are functional and domain references only. Never copy code, styles, UI strings, status logic or generated clients from them. Reading their documentation and their CRD schemas to understand fields and semantics is fine; do not reproduce their texts verbatim.
-- The TypeScript types of the kinds of Kyverno are written in this repository from the CRD schemas of the reviewed release, never imported or copied.
+- The TypeScript types of the kinds of Kyverno are written in this repository from the CRD schemas of the releases that the test clusters run, never imported or copied.
 - Use only official upstream repositories, release images and binaries, at pinned versions. Do not patch, fork or rebuild an upstream project to make the extension work: keep the fix in the extension and in its own setup code, and tell the maintainer what the upstream problem blocks.
-- The product name is "Freelens extension for Kyverno". Never present the extension as a product of Kyverno. Kyverno is a trademark of The Linux Foundation. This extension is not affiliated with or endorsed by the Kyverno project or The Linux Foundation (SPEC-0001).
+- The product name is "Freelens extension for Kyverno". Never present the extension as a product of Kyverno. Kyverno is a trademark of The Linux Foundation. This extension is not affiliated with or endorsed by the Kyverno project or The Linux Foundation.
 
-## Development process (binding)
+## Development workflow
 
-This repository follows the Freelens extension kit, version `v0.1.9`: `https://github.com/freelensapp/freelens-extension-kit/tree/v0.1.9`. It is developed spec first. Before implementing anything, read these, as far as they exist yet:
+Features are built directly, without a spec, and checked live in Freelens dev against the test clusters. The maintainer reviews in the app, and the agent iterates until the maintainer is satisfied.
 
-- `docs/process.md` of the kit: spec before code, documents updated in the same pull request, closure after the merge, manual testing escalation, milestone review.
-- `docs/development/ROADMAP.md`: scope and progress. It is the single source of truth for both.
-- `docs/development/ARCHITECTURE.md`: how the extension reaches the cluster, what runs in which process, the decisions the specs share.
-- `docs/development/DESIGN.md`: the design decisions of this extension. No UI work without reading it.
-- `docs/development/TESTING.md`: the test layers, the commands of the test environment and the fixtures.
-- `docs/specs/`: one spec per feature. SPEC-0001 is the reconnaissance every other spec builds on.
+1. Take the next feature from `docs/development/ROADMAP.md`, an ordered list.
+2. Read `docs/development/CHECKLIST.md`, the pitfalls of this extension. If the work touches the UI, also read `docs/development/DESIGN.md`.
+3. Write the types from the CRD schemas of the Kyverno releases that the test clusters run. The pins are in `scripts/e2e/versions.yaml`.
+4. Build the model, the list and the details. Add synthetic objects to `examples/environment/`, so the views have data on the cluster `kyverno`.
+5. Run Freelens dev with `pnpm dev` of the extension. Check the views live over CDP, then let the maintainer try them.
+6. Add unit tests for the logic. A new integration session is not required.
+7. Open one pull request per feature, and tick its item in `ROADMAP.md` in the same pull request. The maintainer merges.
 
-Rules that hold on top of the process:
+Rules:
 
-- A draft spec is not approval to implement. Approval is recorded in the spec, by role and date, or with the delegation it was given under.
-- One small, testable slice per pull request. Do not silently reduce the agreed scope.
-- Record in each spec the release of Kyverno it was written against, tag and commit. Behavior present only on its main branch is design guidance.
 - A local run is evidence for a pull request, not a status. Never assume or invent a CI result.
-- A decision taken while implementing is recorded as such, never attributed to the maintainer.
-- Escalate a blocker of scope, safety, compatibility or platform instead of claiming a completion that was not verified.
-- What the kit gets wrong, leaves unsaid or makes slower than it needs to be is written in the session notes, "For the kit", and goes back to the kit at the milestone review (`docs/maintenance.md` of the kit, "Improving the kit").
+- A decision taken while implementing is recorded as such in the pull request, never attributed to the maintainer.
+- If a blocker of scope, safety, compatibility or platform appears, tell the maintainer instead of claiming a completion that was not verified.
+- If a pitfall cost time and will recur, add it to `CHECKLIST.md` in the same pull request.
 
 ## Safety rules (binding)
 
-- Read-only first. Every feature that writes to a cluster needs its own approved spec.
+- Read-only first. Before building any feature that writes to a cluster, get an explicit go from the maintainer.
 - Whatever changes the desired state of a resource, interrupts a workload or deletes something first asks for an explicit confirmation, which names the target and lists what will be written. An action that only asks the controller to reconcile again may skip it, if the README declares it and the interface shows its outcome.
 - Every write is declared in the README, with the permission it needs.
 - Development and tests write only to a disposable kind cluster created by the scripts of this repository. Never use a shared, remote or real cluster as a test target, and never the first or the current context.
 - A real cluster is read only when the user named it and authorized the read. Connectivity or an entry in a kubeconfig is not permission.
-- Data read from a real environment stay on the machine that read them. They never go into source, fixtures, specs, documents, logs, screenshots, test reports or Git history, and never to an agent, a remote service or hosted CI. Fixtures are synthetic.
+- Data read from a real environment stay on the machine that read them. They never go into source, fixtures, documents, logs, screenshots, test reports or Git history, and never to an agent, a remote service or hosted CI. Fixtures are synthetic.
 - Never store, log or forward credentials or signed URLs.
 - The extension never shows the contents of Secrets that a policy or a report refers to.
 - The extension never reads the metrics or other endpoints of Kyverno, and never a service proxy.
-- The extension never decides from a `SelfSubjectRulesReview` that a user can read a cluster-scoped kind. The review overstates that access (SPEC-0001, P5.6). A view acts on the answer of the list itself.
-- The test clusters are the kind clusters that the scripts of `scripts/e2e/` create (SPEC-0003). `kyverno-definitions`, from `pnpm e2e:cluster:up:definitions`, holds the Kyverno CRDs and no controller. Its kubeconfig is `.e2e/kyverno-definitions.kubeconfig`. `kyverno`, from `pnpm e2e:cluster:up`, runs Kyverno. Its kubeconfig is `.e2e/kubeconfig`. Every command that reaches a test cluster names its kubeconfig and the context `kind-<cluster>`. Never rely on the current context.
+- The extension never decides from a `SelfSubjectRulesReview` that a user can read a cluster-scoped kind. The review overstates that access. A view acts on the answer of the list itself.
+- The test clusters are the kind clusters that the scripts of `scripts/e2e/` create. `kyverno-definitions`, from `pnpm e2e:cluster:up:definitions`, holds the Kyverno CRDs and no controller. Its kubeconfig is `.e2e/kyverno-definitions.kubeconfig`. `kyverno`, from `pnpm e2e:cluster:up`, runs Kyverno. Its kubeconfig is `.e2e/kubeconfig`. Every command that reaches a test cluster names its kubeconfig and the context `kind-<cluster>`. Never rely on the current context.
 - The restricted user of `integration/environment/` has a kubeconfig of its own, `.e2e/<cluster>-restricted.kubeconfig`, with a token that lasts 24 hours. Never print, upload or commit it.
 
 ## Text rules
@@ -122,11 +120,11 @@ integration/environment/         # The namespaces and the restricted user of bot
 integration/fixtures/            # The objects that the sessions place, with their status apart
 examples/environment/            # Synthetic objects of the test environment, applied with kubectl apply -k
 scripts/e2e/                     # Scripts of the test environment, and the pins in versions.yaml
-docs/development/ROADMAP.md      # Scope and progress
-docs/development/ARCHITECTURE.md # How the extension reaches the cluster, what runs where, the decisions the specs share
+docs/development/ROADMAP.md      # The features to build, in order
+docs/development/CHECKLIST.md    # The pitfalls to check while building a feature
+docs/development/ARCHITECTURE.md # How the extension reaches the cluster, what runs where
 docs/development/TESTING.md      # The test layers, the two test clusters, the fixtures
 docs/development/TOOLING.md      # The reference sections of the template's guide: build, TypeScript, lint, CI, Freelens dev
-docs/specs/                      # One spec per feature, SPEC-0001 the reconnaissance
 ```
 
 Build output goes to `dist/`: `main.js`, `renderer.js` and `renderer.css`, with source maps. `main` and `renderer` in `package.json` point at the two entries.
@@ -141,7 +139,7 @@ The full text, with the reason for each rule, is in [`docs/development/PATTERNS.
 - Per-object logic is a `static` method that takes the object. Never add an instance method: the objects come from the host's store, and the call throws.
 - The store comes from the host through `MyKind.getStore()`. The access probe of a page is the one place that creates a `KubeApi` subclass, with `autoRegister: false`.
 - Register details with `Renderer.K8sApi.detailsFor` and menu items with `Renderer.K8sApi.menuItemFor`. List a model in `customResources` only if its kind has a page.
-- A new kind or version follows the eight steps of "Adding an API", spec first. Write its types from the controller's sources at the release the spec records.
+- A new kind or version follows the steps of "Adding an API". Write its types from the controller's sources at the releases that the test clusters run.
 - Pages and details panels are `observer` components. The host wraps each one in an error boundary, so the extension has none of its own.
 - A cluster page gets the extension from its registration, because the host passes `params` only.
 
@@ -175,7 +173,7 @@ These sections of the template's guide are in [`docs/development/TOOLING.md`](do
 - "Checking the Extension in Freelens Dev", with "Installing the checkout", "Driving the UI" and "Reading the console"
 - "Troubleshooting"
 
-Read specs and other long documents by section, not whole.
+Read long documents by section, not whole.
 
 ## Code Style
 

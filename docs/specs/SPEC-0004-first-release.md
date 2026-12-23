@@ -1,6 +1,6 @@
 # SPEC-0004: The first release, trusted publishing and the marketplace entry
 
-- **Status:** Approved
+- **Status:** Verified
 - **Milestone:** `M1` (see [ROADMAP.md](../development/ROADMAP.md))
 - **Reviewed project:** not relevant. The release ships the views of SPEC-0002, and this spec reads no behavior of Kyverno beyond that spec.
 - **Freelens:** `v2.2.0` (commit `29ebe74`)
@@ -114,3 +114,7 @@ No step reads or writes a cluster beyond the test clusters of SPEC-0003. The tok
 - 2026-12-22, a fact not read before: the first publish of the package created a public placeholder `0.0.0-stage` at 22:52:10 UTC, under `latest`. `0.1.0` replaced it under `latest` at 22:54:16 UTC without an approval. The placeholder stays in the list of versions.
 - 2026-12-22, checks after `0.1.0`, by the agent. `latest` is `0.1.0`. The tarball on npm is, byte for byte, the tarball of the GitHub release, and its SHA-256 is the one in its `.sha256`. The command `gh attestation verify` passes for the tarball and both SBOMs. npm shows no provenance, as expected for a token. In the official Freelens 2.2.0 with a fresh profile, the name of the package installed `0.1.0` as Enabled, and the views worked without an error. The notes of the GitHub release were empty, so the agent added them with the maintainer's approval.
 - 2026-12-22, `0.1.1`: in a window of 1440 by 900, the Policies list cut the header "Background" to 82 of its 90 pixels. In CI, xvfb gives a screen of 1280 pixels, and the titles "Namespace" and "Rules" were cut too. The short columns get minimum widths in `em`, which header and rows share, so the columns stay aligned. The session sets the page to 1280 by 900 and checks that no header title of either list is cut. It failed before the fix and passes after it.
+- 2026-12-22, `0.1.1`, steps 5 and 6. The fix of the header merged, and `release.yaml` published `0.1.1` through trusted publishing. The maintainer set the package to require 2FA and to refuse tokens.
+- 2026-12-22, checks after `0.1.1`, by the agent. `latest` is `0.1.1`. The tarball on npm is, byte for byte, the tarball of the GitHub release, and its SHA-256 is the one in its `.sha256`. The command `gh attestation verify` passes for the tarball and both SBOMs. The command `npm audit signatures` verifies its SLSA v1 provenance. In the official Freelens 2.2.0, the name of the package installed `0.1.1`, and the views worked without an error.
+- 2026-12-23, step 7. The marketplace entry merged in freelensapp/freelens-marketplace#52, as commit `460986a`. It lists `0.1.1` with `freelens: ^2.2.0`, the sha256 `0e39020290ded8cd0df2b1cd0a9215b06e50f905757825c64b8700b12726412f` and `provenance: true`.
+- 2026-12-23, the review of the marketplace entry left two notes for a later release. First, the details of a policy read the action from `spec.validationFailureAction` alone, so they can differ from the list. Second, `LICENSE` lacks the notice of the template's authors. Separate pull requests fix both.

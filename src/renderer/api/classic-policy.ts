@@ -1,7 +1,15 @@
 // The status model and the per-object logic of `ClusterPolicy` and `Policy`. Pure
 // functions, with no markup and no color: the views map their results to words and tokens.
 
-import type { Condition, PolicyStatus, Rule, Spec, ValidationFailureActionOverride } from "./types";
+import type {
+  Condition,
+  MatchResources,
+  PolicyStatus,
+  ResourceDescription,
+  Rule,
+  Spec,
+  ValidationFailureActionOverride,
+} from "./types";
 
 /** What both models have in common, so that one function serves either kind. */
 export interface ClassicPolicyObject {
@@ -130,13 +138,18 @@ export function formatOverride(override: ValidationFailureActionOverride): strin
 }
 
 /** The kinds a rule matches, from `resources`, `any` and `all`, or `N/A` for a match that names no kinds. */
-export function getRuleKinds(rule: Rule): string {
-  const { resources, any = [], all = [] } = rule.match ?? {};
-  const kinds = new Set(
-    [resources, ...any.map((f) => f.resources), ...all.map((f) => f.resources)].flatMap((r) => r?.kinds ?? []),
+/** The values of one field of the resource descriptions of a match, without duplicates, in their order. */
+export function getMatchValues(match: MatchResources | undefined, field: keyof ResourceDescription): string[] {
+  const { resources, any = [], all = [] } = match ?? {};
+  const values = new Set(
+    [resources, ...any.map((f) => f.resources), ...all.map((f) => f.resources)].flatMap((r) => r?.[field] ?? []),
   );
 
-  return kinds.size > 0 ? [...kinds].join(", ") : NOT_AVAILABLE;
+  return [...values];
+}
+
+export function getRuleKinds(rule: Rule): string {
+  return getMatchValues(rule.match, "kinds").join(", ") || NOT_AVAILABLE;
 }
 
 /** The names of the generated rules in the status. */

@@ -13,3 +13,32 @@ spec:
         kinds: [Pod]
         namespaces: [probe-enforce]
         names: [excepted-*]
+---
+apiVersion: kyverno.io/v2
+kind: PolicyException
+metadata:
+  name: probe-allow-latest-debug
+  namespace: probe-audit
+spec:
+  background: false
+  exceptions:
+  - policyName: probe-audit/probe-no-latest-tag
+    ruleNames: [check-*]
+  - policyName: probe-require-app-name
+    ruleNames: [check-app-name]
+  match:
+    all:
+    - resources:
+        kinds: [Pod, Deployment]
+        namespaces: [probe-audit]
+  conditions:
+    any:
+    - key: "{{ request.object.metadata.labels.debug || '' }}"
+      operator: Equals
+      value: true
+  podSecurity:
+  - controlName: Capabilities
+    images:
+    - busybox:*
+    restrictedField: spec.containers[*].securityContext.capabilities.add
+    values: [NET_ADMIN]

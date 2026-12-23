@@ -12,7 +12,7 @@ The views follow the two users of the roadmap goal:
 ## Navigation
 
 - One root entry, "Kyverno", with an original monochrome icon. It opens the page `kyverno`.
-- Its children are text only: "Cluster Policies" and "Policies".
+- Its children are text only: "Cluster Policies", "Policies" and "Policy Exceptions".
 - The root opens the page `kyverno`. Until the overview exists, that page shows the Cluster Policies list. The overview then takes it.
 - Each child opens a page of its own, `clusterpolicies` and `policies`. The host shows the children as tabs on their pages.
 - If more kinds arrive, the children go into a few groups of the domain, such as policies and reports.
@@ -35,6 +35,8 @@ The classifiers are pure functions with unit tests. Each state maps to one token
 ## Deprecated forms
 
 Kyverno deprecates every version of `ClusterPolicy`, `Policy` and the `kyverno.io` `PolicyException`. Their pages and details show a label that says so. The classic pages also show one line: "Kyverno 1.20 and later do not enforce classic policies, and reject new or changed ones."
+
+The Policy Exceptions page shows the line "Kyverno 1.20 and later do not apply these exceptions, and reject new or changed ones." Its header title is "Policy Exceptions (kyverno.io)", because `policies.kyverno.io` has a kind of the same name.
 
 ## Restricted access
 

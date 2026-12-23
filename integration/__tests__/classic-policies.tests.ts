@@ -230,7 +230,7 @@ describe.skipIf(kindClusterName !== "kyverno-definitions" || !(await appReady({ 
       await selectAllNamespaces(frame);
       await openExtensionPage(frame, "clusterpolicies");
 
-      const message = frame.getByTestId("classic-policies-message");
+      const message = frame.getByTestId("page-message");
 
       await message.waitFor(viewTimeout);
       expect(await message.textContent()).toContain("You cannot list Cluster Policies.");
@@ -239,7 +239,7 @@ describe.skipIf(kindClusterName !== "kyverno-definitions" || !(await appReady({ 
       await expectCells(frame, "classic-team-a", "Ready");
       await expectCells(frame, "classic-team-b", "Not ready");
       expect(await row(frame, "classic-team-c").count()).toBe(0);
-      expect(await frame.getByTestId("classic-policies-partial").count()).toBe(0);
+      expect(await frame.getByTestId("page-partial").count()).toBe(0);
 
       await disconnectKindCluster(session, { restricted: true });
     });

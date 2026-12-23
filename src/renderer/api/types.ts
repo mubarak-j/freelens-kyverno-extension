@@ -1,5 +1,6 @@
 // The spec and status of `ClusterPolicy` and `Policy` at `kyverno.io/v1`, which share one schema. Written from the
-// `openAPIV3Schema` of the CRDs of Kyverno `v1.20.0`, with the fields that the views read and what they need.
+// `openAPIV3Schema` of the CRDs of Kyverno `v1.20.0`, with the fields that the views read and what they need. The
+// `kyverno.io` `PolicyException` shares `MatchResources`.
 
 import type { Renderer } from "@freelensapp/extensions";
 
@@ -17,6 +18,8 @@ export interface ValidationFailureActionOverride {
 
 export interface ResourceDescription {
   kinds?: string[];
+  names?: string[];
+  namespaces?: string[];
 }
 
 export interface ResourceFilter {

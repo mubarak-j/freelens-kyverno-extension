@@ -1,7 +1,5 @@
 import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
-import { type ReactNode, useEffect, useState } from "react";
-import { classifyProbe, combineProbes, type PageAccess, type ProbeResult } from "../api/access";
 import {
   type ClassicPolicyObject,
   getActionSummary,
@@ -11,14 +9,17 @@ import {
   isKyverno120,
 } from "../api/classic-policy";
 import { ClusterPolicy, ClusterPolicyApi } from "../api/clusterpolicy/clusterpolicy-v1";
-import { Policy, PolicyApi, PolicyStore } from "../api/policy/policy-v1";
+import { Policy, PolicyApi } from "../api/policy/policy-v1";
+import { ListPage } from "../components/list-page";
 import { PolicyState } from "../components/policy-state";
 import styles from "./classic-policies.module.scss";
+
+import type { PageAccess } from "../api/access";
 
 const { observer } = MobxReact;
 
 const {
-  Component: { Badge, Icon, KubeObjectAge, KubeObjectListLayout, LinkToNamespace, Spinner, WithTooltip },
+  Component: { Badge, KubeObjectAge, KubeObjectListLayout, LinkToNamespace, WithTooltip },
 } = Renderer;
 
 export const NOTICE = "Kyverno 1.20 and later do not enforce classic policies, and reject new or changed ones.";
@@ -27,81 +28,10 @@ type ClassicPolicy = ClusterPolicy | Policy;
 type ClassicPolicyModel = typeof ClusterPolicy | typeof Policy;
 type ClassicPolicyStore = Renderer.K8sApi.KubeObjectStore<ClassicPolicy>;
 
-// The one place where the extension creates a `KubeApi`: with `autoRegister: false` the host does not register it,
-// so it does not replace the API the host builds for the kind, and it works before the host registers that API.
 function createProbeApi(model: ClassicPolicyModel) {
   return model === ClusterPolicy
     ? new ClusterPolicyApi({ objectConstructor: ClusterPolicy, autoRegister: false })
     : new PolicyApi({ objectConstructor: Policy, autoRegister: false });
-}
-
-/**
- * Probes the access to the kind with one list request of `limit: 1` per namespace, or one at the cluster scope for
- * an empty list. It probes again when the namespaces change. The controller is created inside the effect, so the
- * second run of `React.StrictMode` has its own.
- */
-function useAccessProbe(model: ClassicPolicyModel, namespaces: readonly string[]): PageAccess {
-  const key = namespaces.join("\n");
-  const [access, setAccess] = useState<PageAccess>({ state: "loading" });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const scopes: (string | undefined)[] = key ? key.split("\n") : [undefined];
-    const api = createProbeApi(model);
-
-    setAccess({ state: "loading" });
-    void Promise.allSettled(
-      scopes.map((namespace) => api.list({ namespace, reqInit: { signal: controller.signal } }, { limit: 1 })),
-    ).then((answers) => {
-      const results: [string | undefined, ProbeResult][] = [];
-
-      for (const [index, answer] of answers.entries()) {
-        const result = classifyProbe(answer, controller.signal);
-
-        if (!result) return;
-        results.push([scopes[index], result]);
-      }
-      setAccess(combineProbes(results));
-    });
-
-    return () => controller.abort();
-  }, [model, key]);
-
-  return access;
-}
-
-function getStore(model: ClassicPolicyModel): ClassicPolicyStore | undefined {
-  try {
-    return model.getStore<ClassicPolicy>();
-  } catch {
-    // The host registers the API of a CRD after the cluster frame has loaded it. The page is an observer, so it
-    // renders again once the API is there.
-    return undefined;
-  }
-}
-
-let clusterContext: PolicyStore["context"] | undefined;
-
-/**
- * The namespaced-resource context of the cluster frame, which decides what the stores of the host list. Only a store
- * of the extension API has it: the store that `getStore()` returns is the host's own, without `context`. So the page
- * creates one such store, never loads it, and reads its `context` alone.
- */
-function getClusterContext(): PolicyStore["context"] {
-  clusterContext ??= new PolicyStore(createProbeApi(Policy) as PolicyApi).context;
-
-  return clusterContext;
-}
-
-/** The namespaces the host lists, or none when it sends one list for the whole cluster. */
-function getProbedNamespaces(model: ClassicPolicyModel): string[] {
-  if (!model.namespaced) {
-    return [];
-  }
-
-  const context = getClusterContext();
-
-  return context.isLoadingAll(context.contextNamespaces) ? [] : context.contextNamespaces;
 }
 
 /**
@@ -111,21 +41,6 @@ function getProbedNamespaces(model: ClassicPolicyModel): string[] {
 const StateCell = observer(({ object, store }: { object: ClassicPolicy; store: ClassicPolicyStore }) => (
   <PolicyState state={getState(object, isKyverno120(store.items))} />
 ));
-
-function Message({ icon, children }: { icon: string; children: ReactNode }) {
-  return (
-    <div className={styles.message} data-testid="classic-policies-message">
-      <Icon material={icon} />
-      <div>{children}</div>
-    </div>
-  );
-}
-
-function describePermission(model: ClassicPolicyModel): string {
-  return model.namespaced
-    ? `list on ${model.crd.plural}.kyverno.io in a namespace`
-    : `list on ${model.crd.plural}.kyverno.io at the cluster scope`;
-}
 
 const yesNo = (value: boolean | undefined) => (value === false ? "No" : "Yes");
 
@@ -199,56 +114,21 @@ function ClassicPoliciesList({
   );
 }
 
-const ClassicPoliciesPage = observer(({ model }: { model: ClassicPolicyModel }) => {
-  const store = getStore(model);
-  const access = useAccessProbe(model, getProbedNamespaces(model));
-
-  let content: ReactNode;
-
-  if (access.state === "not-installed") {
-    content = (
-      <Message icon="info">
-        The Kyverno definitions are not in the cluster: it does not serve {model.crd.plural}.kyverno.io/v1.
-      </Message>
-    );
-  } else if (!store) {
-    content = <Spinner center />;
-  } else if (access.state === "restricted") {
-    content = (
-      <Message icon="lock">
-        You cannot list {model.crd.title}. Listing them takes the permission {describePermission(model)}.
-      </Message>
-    );
-  } else if (access.state === "failed") {
-    content = (
-      <Message icon="error_outline">
-        The check of the access to {model.crd.title} failed: {access.message}
-      </Message>
-    );
-  } else {
-    content = <ClassicPoliciesList model={model} store={store} access={access} />;
-  }
-
-  return (
-    <div className={styles.page}>
-      <div className={styles.notice} data-testid="classic-policies-notice">
+const ClassicPoliciesPage = ({ model }: { model: ClassicPolicyModel }) => (
+  <ListPage
+    model={model}
+    createProbeApi={() => createProbeApi(model) as Renderer.K8sApi.KubeApi<Renderer.K8sApi.KubeObject>}
+    notice={
+      <>
         <Badge label="Deprecated" small />
         <span>kyverno.io/v1 is deprecated.</span>
         <span>{NOTICE}</span>
-      </div>
-      {access.state === "allowed" && access.deniedNamespaces.length > 0 && (
-        <div className={styles.notice} data-testid="classic-policies-partial">
-          <Icon material="lock" small />
-          <span>
-            You cannot list {model.crd.title} in {access.deniedNamespaces.join(", ")}. Listing them takes the permission{" "}
-            {describePermission(model)}.
-          </span>
-        </div>
-      )}
-      {content}
-    </div>
-  );
-});
+      </>
+    }
+  >
+    {(store, access) => <ClassicPoliciesList model={model} store={store as ClassicPolicyStore} access={access} />}
+  </ListPage>
+);
 
 export const ClusterPoliciesPage = () => <ClassicPoliciesPage model={ClusterPolicy} />;
 export const PoliciesPage = () => <ClassicPoliciesPage model={Policy} />;

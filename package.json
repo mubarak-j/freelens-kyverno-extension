@@ -1,6 +1,6 @@
 {
   "name": "@mubarak-j/freelens-kyverno-extension",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Freelens extension for Kyverno",
   "repository": {
     "type": "git",

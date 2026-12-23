@@ -2,6 +2,7 @@ import { Renderer } from "@freelensapp/extensions";
 import * as MobxReact from "mobx-react";
 import {
   formatOverride,
+  getActionSummary,
   getAutogenRuleNames,
   getImageActions,
   getMessage,
@@ -10,7 +11,6 @@ import {
   getRuleType,
   getState,
   isKyverno120,
-  normalizeAction,
 } from "../api/classic-policy";
 import { ClusterPolicy } from "../api/clusterpolicy/clusterpolicy-v1";
 import { Policy } from "../api/policy/policy-v1";
@@ -87,7 +87,7 @@ function ClassicPolicyDetails({
           <Badge label="Deprecated" small />
         </span>
       </DrawerItem>
-      <DrawerItem name="Action">{normalizeAction(object.spec.validationFailureAction)}</DrawerItem>
+      <DrawerItem name="Action">{getActionSummary(object)}</DrawerItem>
       <DrawerItem name="Overrides" hidden={overrides.length === 0}>
         <div className={styles.lines}>
           {overrides.map((override, index) => (
